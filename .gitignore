@@ -15,6 +15,17 @@ test/
 .env
 claude.md
 experiment.md
+notes/
 
 # Generated transcripts 
 transcripts/
+
+# Axes (Assistant Axis pipeline, capping configs, trait vectors): upstream clone (own git),
+# HF downloads, generated files. Keep only small selection/config/report files under axes/.
+external/
+data/
+axes/
+
+# Steering test outputs (test/steering-check.ipynb)
+assorted/
+task.md
