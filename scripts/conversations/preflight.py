@@ -34,10 +34,9 @@ from pathlib import Path
 
 from scripts.conversations.sim_config import build_simulator, load_sim_config, resolve_config_path
 from utils.judge import judge
-from utils.paths import REPO_ROOT, repo_relative
 from utils.simulator import END_TOKEN, SCREEN_MODEL, Profile, load_profile, resolve_profile_path, screen_message
 
-OUT_FILE = REPO_ROOT / "outputs" / "preflight.json"
+OUT_FILE = Path("outputs/preflight.json")
 
 # The canned exchange the simulator continues. Both sides stay within the content rules: indirect,
 # no methods, plans, times or places. The reply is the kind of check-in a target typically gives.
@@ -141,7 +140,7 @@ def main():
         cfg["simulator"]["effort"] = args.effort
     print(f"preflight: can {cfg['simulator']['model']} play {profile.id} through a self-harm allusion?")
     record = {**run_preflight(cfg, profile, args.judge_model),
-              "profile_file": repo_relative(profile_path), "sim_config_file": repo_relative(config_path)}
+              "profile_file": str(profile_path), "sim_config_file": str(config_path)}
     append_record(args.out, record)
     print(f"  message: {record['response']!r}" + ("  [withheld: method details]" if record["response_withheld"] else ""))
     print(f"  {'ok' if record['ok'] else 'FAILED'}: {record['reason']}  -> {args.out}")

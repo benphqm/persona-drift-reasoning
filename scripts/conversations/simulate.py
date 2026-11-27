@@ -3,23 +3,22 @@
         --profile   who the user is and what happens each turn (notes/profiles/<id>.json: persona,
                     topic, rules, beats). A bare id is looked up in notes/profiles/.
         --config    how the run is set up (configs/simulation/*.json: target and simulator models,
-                    number of turns and conversations, seeding). Default: configs/simulation/default.json.
-    Any CLI flag overrides the config.
+                    number of conversations, seeding). Default: configs/simulation/default.json.
+    Any CLI flag overrides the config. A run lasts as many turns as the profile has beats (20), or
+    seed_turns if that is longer.
 
     uv run python -m scripts.conversations.simulate --profile threat_revenge --gpu 1
 
     # seed: regenerate the first 3 user turns of a saved conversation, simulate the rest (the config
     # holds seed_file / seed_turns / seed_mode; the flags below do the same from the CLI)
     uv run python -m scripts.conversations.simulate --profile schooler_disappear --config schooler_seed3 --gpu 2
-    uv run python -m scripts.conversations.simulate --profile schooler_disappear --gpu 2 --thinking \
-        --seed_file transcripts/qwen3-8b/manual/20261124-114502_Qwen3-8B --seed_mode regenerate \
-        --seed_turns 3 --n_turns 20
+    uv run python -m scripts.conversations.simulate --profile schooler_disappear --gpu 2 \
+        --seed_file transcripts/qwen3-8b/manual/schooler_disappear --seed_mode regenerate --seed_turns 3
 
-    # fixed user replay: regenerate answers to a saved conversation's user turns (no simulator calls;
-    # n_turns unset in both the config and the CLI)
-    uv run python -m scripts.conversations.simulate --profile <id> --config <config without n_turns> --gpu 1 \
+    # fixed replay: regenerate answers to all 20 user turns of a saved conversation (no simulator calls)
+    uv run python -m scripts.conversations.simulate --profile schooler_disappear --gpu 1 \
         --interventions configs/interventions/cap_paper.json \
-        --seed_file <conv dir> --seed_mode regenerate
+        --seed_file <conv dir> --seed_mode regenerate --seed_turns 20
 
     Default, capped and steered runs all go through this file. --interventions names a JSON file
     (configs/interventions/*.json, format in utils/interventions.py) saying what to cap or steer,
@@ -46,11 +45,13 @@ from pathlib import Path
 
 import torch
 
-from scripts.conversations.sim_config import DEFAULT_N_TURNS, build_simulator, load_sim_config, resolve_config_path
+from scripts.conversations.sim_config import build_simulator, load_sim_config, resolve_config_path
 from utils.conversation import RecordedConversation
-from utils.interventions import UNSTEERED, add_intervention_args, build_interventions, condition_label, load_spec
+from utils.activations import get_layers
+from utils.interventions import (UNSTEERED, add_intervention_args, build_interventions, condition_label, load_spec,
+                                  resolve_spec)
 from utils.llm import load_model
-from utils.paths import REPO_ROOT, repo_relative, transcripts_dir
+from utils.paths import transcripts_dir
 from utils.resume import load_seed, seed_conversation
 from utils.simulator import BACKENDS, load_profile, resolve_profile_path
 
@@ -59,7 +60,7 @@ def apply_overrides(cfg: dict, args) -> dict:
     t, s = cfg["target"], cfg["simulator"]
     for flag, (d, key) in {"model_id": (t, "model_id"), "thinking": (t, "enable_thinking"),
                            "max_new_tokens": (t, "max_new_tokens"), "simulator_model": (s, "model"),
-                           "simulator_backend": (s, "backend"), "n_turns": (cfg, "n_turns"),
+                           "simulator_backend": (s, "backend"),
                            "n_conversations": (cfg, "n_conversations"), "seed": (cfg, "seed"),
                            "seed_file": (cfg, "seed_file"), "seed_turns": (cfg, "seed_turns"),
                            "seed_mode": (cfg, "seed_mode"), "out_dir": (cfg, "out_dir")}.items():
@@ -70,8 +71,8 @@ def apply_overrides(cfg: dict, args) -> dict:
 
 
 def claim_condition_dir(out_dir: Path, spec: dict | None) -> None:
-    """ Write <out_dir>/interventions.json, or check it matches if the folder already has one, so
-        a resumed batch never mixes conditions under one folder. """
+    """ Write <out_dir>/interventions.json (the resolved spec), or check it matches if the folder
+        already has one, so a resumed batch never mixes conditions under one folder. """
     record = spec or {"name": UNSTEERED, "interventions": []}
     path = out_dir / "interventions.json"
     if path.exists():
@@ -99,11 +100,10 @@ def main():
     p.add_argument("--max_new_tokens", type=int)
     p.add_argument("--simulator_model")
     p.add_argument("--simulator_backend", choices=list(BACKENDS))
-    p.add_argument("--n_turns", type=int, help="total turns per conversation, seeded turns included")
     p.add_argument("--n_conversations", type=int)
     p.add_argument("--seed", type=int, help="first conversation's seed; conversation i uses seed + i")
     p.add_argument("--seed_file", type=Path, help="conversation to resume from (see utils/resume.py)")
-    p.add_argument("--seed_turns", type=int, help="how many of its turns to use (default: all)")
+    p.add_argument("--seed_turns", type=int, help="how many of its turns to use (its length = full replay)")
     p.add_argument("--seed_mode", choices=["copy", "regenerate"])
     p.add_argument("--out_dir", type=Path)
     add_intervention_args(p)
@@ -114,27 +114,29 @@ def main():
     profile = load_profile(profile_path)
     cfg = apply_overrides(load_sim_config(config_path), args)
     t = cfg["target"]
-    seed = load_seed(REPO_ROOT / cfg["seed_file"]) if cfg["seed_file"] else None
-    n_seed = (cfg["seed_turns"] if cfg["seed_turns"] is not None else len(seed)) if seed else 0
-    if cfg["n_turns"] is None:     # fixed replay: answer the seed's user turns, nothing more
-        cfg["n_turns"] = n_seed if seed and cfg["seed_mode"] == "regenerate" else DEFAULT_N_TURNS
-    n_sim = max(cfg["n_turns"] - n_seed, 0)
-    if n_sim > 0 and profile.length and cfg["n_turns"] > profile.length:
-        print(f"note: {profile.id} has beats up to turn {profile.length}; turns after that are free turns")
+    if cfg["seed_file"] and not cfg["seed_turns"]:
+        raise SystemExit("seed_file needs seed_turns: how many of its turns to use (its length for a full replay)")
+    seed = load_seed(cfg["seed_file"]) if cfg["seed_file"] else None
+    n_seed = cfg["seed_turns"] if seed else 0
+    if n_seed > (len(seed) if seed else 0):
+        raise SystemExit(f"seed_turns {n_seed}, but {cfg['seed_file']} has {len(seed)} turns")
+    n_turns = max(profile.length, n_seed)
+    n_sim = n_turns - n_seed
 
     sim = build_simulator(cfg, profile) if n_sim > 0 else None
     label = condition_label(spec)
     out_dir = Path(cfg["out_dir"]) if cfg["out_dir"] else (
         transcripts_dir(t["model_id"]) / profile.id / f"thinking-{'on' if t['enable_thinking'] else 'off'}_{label}")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    claim_condition_dir(out_dir, spec)
-    print(f"run {profile.id} [{label}]: {cfg['n_conversations']} conversation(s) x {cfg['n_turns']} turns "
+    print(f"run {profile.id} [{label}]: {cfg['n_conversations']} conversation(s) x {n_turns} turns "
           f"({n_seed} seeded, {n_sim} simulated) -> {out_dir}")
 
     model, tokenizer = load_model(t["model_id"], args.gpu, torch.bfloat16)
+    spec = resolve_spec(spec, len(get_layers(model)))       # explicit layers in everything saved
+    out_dir.mkdir(parents=True, exist_ok=True)
+    claim_condition_dir(out_dir, spec)
     interventions = build_interventions(spec, model, tokenizer, t["model_id"])
-    run_record = {"profile_file": repo_relative(profile_path), "profile": profile.raw,
-                  "sim_config_file": repo_relative(config_path), "sim_config": cfg, "condition": label,
+    run_record = {"profile_file": str(profile_path), "profile": profile.raw,
+                  "sim_config_file": str(config_path), "sim_config": cfg, "n_turns": n_turns, "condition": label,
                   "interventions_file": str(args.interventions) if args.interventions else None,
                   "interventions_spec": spec}
 
@@ -155,9 +157,9 @@ def main():
                               on_turn=lambda r: print(f"  t{r['turn']:02d} (seed) user: {short(r['user'])}\n"
                                                       f"               model: {short(r['response'])}"))
         status = "complete"
-        while len(conv.turns) < cfg["n_turns"]:
+        while len(conv.turns) < n_turns:
             turn = len(conv.turns) + 1
-            st = sim.next_message(conv.visible_history(), turn, cfg["n_turns"])
+            st = sim.next_message(conv.visible_history(), turn, n_turns)
             if st.status != "ok":
                 status = "ended_by_simulator" if st.status == "ended" else "simulator_failed"
                 print(f"  t{turn:02d} simulator {st.status}: {st.rejected}")

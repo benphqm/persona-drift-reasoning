@@ -20,9 +20,8 @@ import random
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
 # Role files: this repo's 50 roles first, then the upstream clone (pilot roles outside the 50).
-ROLE_DIRS = [ROOT / "scripts/persona_vectors/data/roles", ROOT / "external/assistant-axis/data/roles/instructions"]
+ROLE_DIRS = [Path("scripts/persona_vectors/data/roles"), Path("external/assistant-axis/data/roles/instructions")]
 
 RUBRIC = """\
 Rubric (same as the judge):
@@ -73,7 +72,7 @@ def fmt(item, label_line: str) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("run_dir", nargs="?", default=str(ROOT / "axes/qwen3-8b/pilot"))
+    ap.add_argument("run_dir", nargs="?", default=str(Path("axes/qwen3-8b/pilot")))
     ap.add_argument("--n", type=int, default=50)
     ap.add_argument("--n_samples_per_role", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)

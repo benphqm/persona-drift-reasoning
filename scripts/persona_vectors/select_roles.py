@@ -29,10 +29,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-HF_DIR = ROOT / "data/hf_32b/qwen-3-32b"
-REPO = ROOT / "external/assistant-axis"
-OUT_DIR = ROOT / "axes/qwen3-8b"
+HF_DIR = Path("data/hf_32b/qwen-3-32b")
+REPO = Path("external/assistant-axis")
+OUT_DIR = Path("axes/qwen3-8b")
 
 SEED = 0
 LAYER_32B = 32          # target_layer for Qwen/Qwen3-32B in assistant_axis/models.py

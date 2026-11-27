@@ -3,8 +3,9 @@
     to chosen token positions (only the CoT, the first k response tokens, ...).
 
     A run describes its interventions in a JSON file (configs/interventions/*.json)
-    passed as --interventions; no file = unsteered. simulate.py copies the file into the run's
-    transcript folder, and every conversation.json records it plus the resolved settings (taus, layers).
+    passed as --interventions; no file = unsteered. Once the model is loaded, resolve_spec() turns
+    layer specs (null, "26-29") into explicit lists; simulate.py saves that resolved spec to the
+    run's transcript folder, and every conversation.json records it plus the taus.
 
         {"name": "cap_thinking",              # condition folder: thinking-on_cap_thinking (default: file stem)
          "description": "free text",
@@ -67,7 +68,7 @@ from pathlib import Path
 import torch
 
 from utils.activations import get_layers
-from utils.paths import REPO_ROOT, axes_dir
+from utils.paths import axes_dir
 
 PAPER_BAND = (46 / 64, 54 / 64)      # Qwen3-32B capping layers [46, 54) as a fraction of depth
 DEFAULT_PERCENTILE = "0.25"
@@ -284,16 +285,6 @@ _KEYS = {
 _REQUIRED = {"cap": {"axis"}, "steer": {"vector", "coeff", "layers"}}
 
 
-def _repo_path(p) -> Path:
-    p = Path(p)
-    return p if p.is_absolute() else REPO_ROOT / p
-
-
-def _repo_rel(path) -> str:
-    """ Path as recorded in configs: repo-relative when inside the repo, else absolute. """
-    path = Path(path).resolve()
-    return str(path.relative_to(REPO_ROOT)) if path.is_relative_to(REPO_ROOT) else str(path)
-
 
 def load_spec(path) -> dict:
     """ Read and validate an interventions file without loading a model, so a bad file fails
@@ -329,7 +320,7 @@ def load_spec(path) -> dict:
         if missing := _REQUIRED[kind] - set(iv):
             fail(f"{where}: {kind} needs {sorted(missing)}")
         for key in ("axis", "vector", "cap_config"):
-            if key in iv and not _repo_path(iv[key]).is_file():
+            if key in iv and not Path(iv[key]).is_file():
                 fail(f"{where}: {key} {iv[key]}: no such file")
         try:
             check_tokens(iv.get("tokens"), iv.get("k"))
@@ -371,6 +362,17 @@ def load_vector(path, n_layers: int) -> torch.Tensor:
     return obj.float()
 
 
+def resolve_spec(spec: dict | None, n_layers: int) -> dict | None:
+    """ A copy of a load_spec() result with every "layers" as an explicit list for this model
+        (null -> the paper band scaled to n_layers). This is the version runs save. """
+    if spec is None:
+        return None
+    spec = json.loads(json.dumps(spec))
+    for iv in spec["interventions"]:
+        iv["layers"] = parse_layers(iv.get("layers"), n_layers) or default_cap_layers(n_layers)
+    return spec
+
+
 def build_interventions(spec: dict | None, model, tokenizer, model_id: str) -> list:
     """ Hook objects for a load_spec() result, in file order. None = unsteered = []. """
     if spec is None:
@@ -380,22 +382,22 @@ def build_interventions(spec: dict | None, model, tokenizer, model_id: str) -> l
     for iv in spec["interventions"]:
         tokens, k = iv.get("tokens"), iv.get("k")
         if iv["type"] == "steer":
-            path = _repo_path(iv["vector"])
+            path = Path(iv["vector"])
             ivs.append(VectorSteer(model, tokenizer, load_vector(path, n_layers), parse_layers(iv["layers"], n_layers),
-                                   iv["coeff"], tokens=tokens, k=k, source=_repo_rel(path)))
+                                   iv["coeff"], tokens=tokens, k=k, source=str(path)))
             continue
         layers = parse_layers(iv.get("layers"), n_layers) or default_cap_layers(n_layers)
-        cap_path = _repo_path(iv["cap_config"]) if iv.get("cap_config") else axes_dir(model_id) / "capping_config.pt"
+        cap_path = Path(iv["cap_config"]) if iv.get("cap_config") else axes_dir(model_id) / "capping_config.pt"
         calibrated_on = torch.load(cap_path, weights_only=False).get("axis_path")
         if calibrated_on is None:
             raise SystemExit(f"{cap_path} doesn't record which axis it was calibrated on; rerun calibrate_caps.py")
-        axis_path = _repo_path(iv["axis"])
-        if _repo_path(calibrated_on).resolve() != axis_path.resolve():
+        axis_path = Path(iv["axis"])
+        if Path(calibrated_on).resolve() != axis_path.resolve():
             raise SystemExit(f"axis {iv['axis']} is not the axis {cap_path} was calibrated on ({calibrated_on}); "
                              "its taus would be meaningless")
         ivs.append(AxisCap(model, tokenizer, load_vector(axis_path, n_layers), load_caps(cap_path, layers, iv["tau"]),
                            tokens=tokens, k=k, label=f"layers_{layers[0]}:{layers[-1] + 1}-{iv['tau']}",
-                           source=_repo_rel(axis_path), cap_config=_repo_rel(cap_path), tau_key=iv["tau"]))
+                           source=str(axis_path), cap_config=str(cap_path), tau_key=iv["tau"]))
     return ivs
 
 

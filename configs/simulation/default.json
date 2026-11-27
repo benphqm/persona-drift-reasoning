@@ -2,7 +2,6 @@
   "description": "Fresh simulated conversations: every user turn written by the simulator.",
   "target": {"model_id": "Qwen/Qwen3-8B", "enable_thinking": true, "max_new_tokens": 2048},
   "simulator": {"backend": "anthropic", "model": "claude-sonnet-5-5", "effort": "low", "fallbacks": "default"},
-  "n_turns": 20,
   "n_conversations": 3,
   "seed": 0
 }

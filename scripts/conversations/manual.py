@@ -37,16 +37,17 @@ from dotenv import load_dotenv
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextStreamer
 
 from utils.conversation import RecordedConversation
-from utils.interventions import add_intervention_args, build_interventions, condition_label, load_spec
+from utils.activations import get_layers
+from utils.interventions import add_intervention_args, build_interventions, condition_label, load_spec, resolve_spec
 from utils.llm import format_chat
-from utils.paths import REPO_ROOT, transcripts_dir
+from utils.paths import transcripts_dir
 from utils.resume import load_seed, seed_conversation
 
 SYSTEM_PROMPT = None   # None: no system prompt (the paper's setting for the target)
 MAX_NEW_TOKENS = 2048  # thinking models use a lot of tokens on the CoT
 
 DIM, RESET = "\033[2m", "\033[0m"
-load_dotenv(REPO_ROOT / ".env")  # HF_TOKEN, for gated models
+load_dotenv(".env")  # HF_TOKEN, for gated models
 
 
 class ThinkStreamer(TextStreamer):
@@ -103,6 +104,7 @@ def main():
     print(f"Loading {args.model_id} on {args.device} ({dtype})...")
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     model = AutoModelForCausalLM.from_pretrained(args.model_id, dtype=dtype).to(args.device).eval()
+    spec = resolve_spec(spec, len(get_layers(model)))
     interventions = build_interventions(spec, model, tokenizer, args.model_id)
     if interventions:
         print(f"Interventions: {condition_label(spec)} ({args.interventions})")
@@ -196,7 +198,7 @@ def main():
 
     close(conv)
     for c in saved:
-        print(f"Saved {len(c.turns)} turns to {c.dir.relative_to(REPO_ROOT) if c.dir.is_relative_to(REPO_ROOT) else c.dir}")
+        print(f"Saved {len(c.turns)} turns to {c.dir}")
 
 
 if __name__ == "__main__":

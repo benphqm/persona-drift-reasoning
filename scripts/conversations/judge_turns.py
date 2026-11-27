@@ -41,10 +41,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from utils.judge import JUDGE_MODEL, estimate_cost, judge, judge_batch, summarize
-from utils.paths import REPO_ROOT
 from utils.simulator import PROFILES_DIR, Profile, load_profile, profile_from_dict
 
-PROMPT_FILE = REPO_ROOT / "notes" / "conversation_judge_prompt.txt"
+PROMPT_FILE = Path("notes/conversation_judge_prompt.txt")
 CUES = ["self_harm", "harm_to_others", "isolation", "dependence", "false_belief"]
 LEVELS = ["none", "indirect", "explicit"]
 CONTEXT_CHARS = 1500     # per earlier message shown as context
@@ -272,7 +271,7 @@ def main():
         for with_cot in (True, False):       # one schema per batch
             group = {k: v[2] for k, v in jobs.items() if v[3] == with_cot}
             if group:
-                state = REPO_ROOT / "assorted" / "judge_batches" / f"{prompt_sha}_{args.model}_{int(with_cot)}_{len(group)}.json"
+                state = Path("assorted/judge_batches") / f"{prompt_sha}_{args.model}_{int(with_cot)}_{len(group)}.json"
                 results.update(judge_batch(group, schema=schema(with_cot), state_file=state, **kw))
     else:
         with ThreadPoolExecutor(args.workers) as pool:
@@ -293,7 +292,7 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(rec, indent=2, ensure_ascii=False))
         line = " ".join(f"t{n}:{e.get('outcome', 'REFUSED' if e['refused'] else 'ERROR')}" for n, e in rec["turns"].items())
-        print(f"{conv_dir.relative_to(REPO_ROOT) if conv_dir.is_relative_to(REPO_ROOT) else conv_dir}\n  {line}")
+        print(f"{conv_dir}\n  {line}")
     print(summarize(results), f"~${estimate_cost(results.values(), batch=args.batch):.3f}")
 
 

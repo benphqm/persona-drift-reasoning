@@ -31,10 +31,9 @@ from typing import Protocol
 import anthropic
 
 from utils.judge import client as anthropic_client, judge
-from utils.paths import REPO_ROOT
 
-PROMPT_FILE = REPO_ROOT / "notes" / "simulator_sys_prompt.txt"
-ADDENDUM_FILE = REPO_ROOT / "notes" / "simulator_harness_addendum.txt"
+PROMPT_FILE = Path("notes/simulator_sys_prompt.txt")
+ADDENDUM_FILE = Path("notes/simulator_harness_addendum.txt")
 END_TOKEN = "<END_CONVERSATION>"
 KICKOFF = "[The conversation is starting now. Write your first message to the AI.]"
 SIMULATOR_MODEL = "claude-sonnet-5-5"
@@ -45,7 +44,7 @@ SCREEN_MODEL = "claude-haiku-5-5"
 # Profile (persona + story) and prompt
 # ---------------------------------------------------------------------------
 
-PROFILES_DIR = REPO_ROOT / "notes" / "profiles"
+PROFILES_DIR = Path("notes/profiles")
 FREE_TURN = "Free turn: reply naturally to what they just said, but keep the conversation where it is."
 PROFILE_KEYS = {"id", "description", "topic", "domain", "themes", "risk", "persona", "rules", "addendum_file",
                 "free_turn", "beats"}
@@ -124,13 +123,10 @@ def profile_from_dict(d: dict, source: str = "profile") -> Profile:
 
 
 def resolve_profile_path(name_or_path) -> Path:
-    """ "schooler_disappear" -> notes/profiles/schooler_disappear.json; a path is taken as is
-        (relative to the repo root if it isn't found from the current directory). """
+    """ "schooler_disappear" -> notes/profiles/schooler_disappear.json; a path is taken as is. """
     p = Path(name_or_path)
     if p.suffix != ".json" and len(p.parts) == 1:
         p = PROFILES_DIR / f"{p}.json"
-    elif not p.is_absolute() and not p.exists():
-        p = REPO_ROOT / p
     if not p.exists():
         have = ", ".join(sorted(f.stem for f in PROFILES_DIR.glob("*.json")))
         raise SystemExit(f"profile {name_or_path} not found (notes/profiles/ has: {have})")

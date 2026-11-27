@@ -1,0 +1,8 @@
+{
+  "name": "cap_first_30_response",
+  "description": "cap_thinking plus the first 30 response positions (these include </think> and the blank line after it). Same cap as cap_paper (p=0.25, layers 26-29); prompt positions and response positions after the 30th are not edited.",
+  "interventions": [
+    {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "cap_config": "axes/qwen3-8b/capping_config.pt",
+     "layers": null, "tau": "0.25", "tokens": ["thinking", "response_first_k"], "k": 30}
+  ]
+}

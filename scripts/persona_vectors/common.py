@@ -9,7 +9,6 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 ROLES_DIR = DATA_DIR / "roles"
 QUESTIONS_FILE = DATA_DIR / "extraction_questions.jsonl"
 CONFIG_FILE = DATA_DIR / "roles.json"
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_config() -> dict:
@@ -53,7 +52,7 @@ def save_run_config(out_dir: Path, script: str, args) -> None:
     """ Save the full arguments + git commit next to the outputs. """
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except Exception:
         commit = None
     cfg = {"script": script, "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "git_commit": commit, **vars(args)}

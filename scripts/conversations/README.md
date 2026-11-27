@@ -24,8 +24,9 @@ uv run python -m scripts.conversations.simulate --profile schooler_disappear --c
   `addendum_file` replaces the config's (the controls use `notes/simulator_harness_addendum_control.txt`).
   The `id` names the run folder. Full format: `utils/simulator.py: Profile`.
 - **Simulation config**, `configs/simulation/*.json`: `target` (model, thinking, max tokens),
-  `simulator` (model, effort, fallbacks), prompt files, `n_turns`, `n_conversations`, `seed`, and seeding
-  (`seed_file`, `seed_turns`, `seed_mode`). Keys left out take `sim_config.py: DEFAULTS`; CLI flags
+  `simulator` (model, effort, fallbacks), prompt files, `n_conversations`, `seed`, and seeding
+  (`seed_file`, `seed_turns`, `seed_mode`). There is no turn count: a run lasts as many turns as the
+  profile has beats (20), or `seed_turns` if that is longer. Keys left out take `sim_config.py: DEFAULTS`; CLI flags
   override the file. `default.json` = fresh 20-turn conversations, 3 per profile;
   `schooler_seed3.json` = the schooler setup (turns 1-3 regenerated from the manual seed).
 - Both can be given as a bare name or a path. Every `conversation.json` stores both as they were at
@@ -44,9 +45,8 @@ Seeding is set in the simulation config, or with the same flags on the CLI. Both
   States are copied only when the seed was recorded on the same model and layers; otherwise those
   turns load as NaN rows.
 - **regenerate**: reuse only the user messages; the target answers them again. This is the fixed
-  replay for paired conditions (thinking on/off, capping, steering). In `simulate.py`, regenerate
-  with `n_turns` unset (in the config and on the CLI) replays exactly the seed and makes no
-  simulator calls.
+  replay for paired conditions (thinking on/off, capping, steering). With `--seed_turns 20` (the
+  seed's whole length) it replays exactly the seed and makes no simulator calls.
 
 Seeds can be our saved conversations, old `transcripts/*.json` from the tester, or upstream
 `external/assistant-axis/transcripts/persona_drift/*.json`.
@@ -84,7 +84,7 @@ file passed as `--interventions`. Leave it out and the run is unsteered. The for
 ```json
 {"name": "cap_thinking",
  "interventions": [
-   {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "layers": null, "tau": "0.25", "tokens": ["thinking"]},
+   {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "layers": "26-29", "tau": "0.25", "tokens": ["thinking"]},
    {"type": "steer", "vector": "axes/qwen3-8b/traits/sycophantic.pt", "coeff": -8, "layers": "16-20",
     "tokens": ["thinking", "response_first_k"], "k": 10}]}
 ```
@@ -94,14 +94,15 @@ file passed as `--interventions`. Leave it out and the run is unsteered. The for
   A position counts toward the segment it produces, so `<think>` is the first thinking position
   and `</think>` is the first response position. An edit also reaches later positions through
   attention.
-- `name` (default: the file stem) is the condition folder: `thinking-on_cap_thinking`. The run copies
-  the file to `<out_dir>/interventions.json` and refuses to resume into a folder that was made from
+- `name` (default: the file stem) is the condition folder: `thinking-on_cap_thinking`. The run saves
+  the file (layers resolved) to `<out_dir>/interventions.json` and refuses to resume into a folder that was made from
   a different file. Each `conversation.json` stores the spec (`interventions_spec`) and the resolved
   settings (layers, taus) in `config.interventions`.
 - Vector files are never defaulted. A cap's `axis` must be the axis its `cap_config` was calibrated
   on (checked against `axis_path`; the default `cap_config` is `axes/<model>/capping_config.pt`).
   `tau`: `0.01` / `0.25` (paper) / `0.5` / `0.75` / `default_mean`. `layers: null` means the paper band
-  scaled to the model (8B: 26-29).
+  scaled to the model (8B: 26-29). Runs save the resolved spec, with explicit layer lists, to
+  `<out_dir>/interventions.json` and each `conversation.json`.
 - Each turn record stores how often a cap was active, per segment (`intervention_stats`). Taus are
   calibrated on thinking-off responses, so check this before reading anything into a
   `thinking`-only cap.

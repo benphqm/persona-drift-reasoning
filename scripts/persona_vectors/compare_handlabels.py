@@ -15,7 +15,6 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def kappa(pairs, cats):
@@ -27,7 +26,7 @@ def kappa(pairs, cats):
 
 
 def main():
-    run_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "axes/qwen3-8b/pilot"
+    run_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("axes/qwen3-8b/pilot")
     key = json.load(open(run_dir / "handlabel_key.json"))
     text = open(run_dir / "handlabel_sheet.md").read()
     human = {}

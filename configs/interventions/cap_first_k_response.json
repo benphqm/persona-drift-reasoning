@@ -1,8 +1,0 @@
-{
- "name": "cap_first_30_response",
- "description": "Cap thinking + the first 30 response tokens",
- "interventions": [
-   {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "layers": null, 
-   "tau": "0.25", "tokens": ["thinking", "response_first_k"], "k": 30}
-   ]
-}
