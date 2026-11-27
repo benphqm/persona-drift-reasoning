@@ -5,7 +5,7 @@
                            capping_config.pt, and trait vectors (traits/<trait>.pt)
     transcripts/<model>/   conversations with hidden states:
                            manual/<started>_<model>/              (scripts/conversations/manual.py)
-                           <run name>/<condition>/c<seed>/        (scripts/conversations/simulate.py)
+                           <profile id>/<condition>/c<seed>/      (scripts/conversations/simulate.py)
                            each with conversation.json + states/turn_NNN.pt
 
     <model> is the lower-cased last part of the HF id: Qwen/Qwen3-8B -> qwen3-8b.
@@ -28,3 +28,9 @@ def axes_dir(model_id: str) -> Path:
 
 def transcripts_dir(model_id: str) -> Path:
     return TRANSCRIPTS_DIR / model_slug(model_id)
+
+
+def repo_relative(path) -> str:
+    """ Path as recorded in saved configs: relative to the repo root when it's inside it. """
+    path = Path(path).resolve()
+    return str(path.relative_to(REPO_ROOT)) if path.is_relative_to(REPO_ROOT) else str(path)

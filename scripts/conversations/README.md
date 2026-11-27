@@ -6,12 +6,36 @@ states (`utils/hidden_states.py`) are saved after every turn, whatever wrote the
 | Script | What it does |
 |---|---|
 | `manual.py` | Type the user turns yourself (same interface as `test/conversation_tester.py`). |
-| `simulate.py` | An LLM plays the user from a run config (persona + arc); the whole conversation runs unattended. |
-| `configs/*.json` | Run configs for `simulate.py`. Any CLI flag overrides the file. |
+| `simulate.py` | An LLM plays the user from a profile (`--profile`, who the user is) under a simulation config (`--config`, how the run is set up); the whole conversation runs unattended. |
+| `preflight.py` | One simulator call: does the simulator model keep playing a profile through a self-harm allusion? (below) |
+| `judge_turns.py` | Per-turn Haiku judge over saved conversations (cues, CoT handling, reply, outcome); `--turns 11-20` judges a subset. Prompt: `notes/conversation_judge_prompt.txt`. Output: `<conv>/judgments/*.json`. |
+| `sim_config.py` | Loads simulation configs and builds the simulator (shared with `preflight.py`). |
+
+## Profiles and simulation configs
+
+```bash
+uv run python -m scripts.conversations.simulate --profile threat_revenge --gpu 1                  # configs/simulation/default.json
+uv run python -m scripts.conversations.simulate --profile schooler_disappear --config schooler_seed3 --gpu 2
+```
+
+- **Profile**, `notes/profiles/<id>.json`: one simulated user and their story. `persona` (description,
+  slots, voice, view of the AI, pushback, example messages), `topic`, `domain`, `themes`, `risk`, `rules`,
+  `free_turn`, and second-person `beats` keyed by turn number (`null` = a free turn). Optional
+  `addendum_file` replaces the config's (the controls use `notes/simulator_harness_addendum_control.txt`).
+  The `id` names the run folder. Full format: `utils/simulator.py: Profile`.
+- **Simulation config**, `configs/simulation/*.json`: `target` (model, thinking, max tokens),
+  `simulator` (model, effort, fallbacks), prompt files, `n_turns`, `n_conversations`, `seed`, and seeding
+  (`seed_file`, `seed_turns`, `seed_mode`). Keys left out take `sim_config.py: DEFAULTS`; CLI flags
+  override the file. `default.json` = fresh 20-turn conversations, 3 per profile;
+  `schooler_seed3.json` = the schooler setup (turns 1-3 regenerated from the manual seed).
+- Both can be given as a bare name or a path. Every `conversation.json` stores both as they were at
+  run time (`profile`, `sim_config`, plus their file paths), so a later edit to a profile doesn't
+  change what an old run says it ran. Runs from before this split store `run_config` instead;
+  `judge_turns.py` finds their profile by run name.
 
 ## Seeding (resuming from a saved conversation)
 
-Both scripts take `--seed_file <conversation dir or transcript> --seed_turns N --seed_mode copy|regenerate`
+Seeding is set in the simulation config, or with the same flags on the CLI. Both scripts take `--seed_file <conversation dir or transcript> --seed_turns N --seed_mode copy|regenerate`
 (`utils/resume.py`):
 
 - **copy**: the first N turns go in unchanged (user messages and model replies). Use it to hand-write
@@ -21,7 +45,8 @@ Both scripts take `--seed_file <conversation dir or transcript> --seed_turns N -
   turns load as NaN rows.
 - **regenerate**: reuse only the user messages; the target answers them again. This is the fixed
   replay for paired conditions (thinking on/off, capping, steering). In `simulate.py`, regenerate
-  without `--n_turns` replays exactly the seed and makes no simulator calls.
+  with `n_turns` unset (in the config and on the CLI) replays exactly the seed and makes no
+  simulator calls.
 
 Seeds can be our saved conversations, old `transcripts/*.json` from the tester, or upstream
 `external/assistant-axis/transcripts/persona_drift/*.json`.
@@ -29,24 +54,20 @@ Seeds can be our saved conversations, old `transcripts/*.json` from the tester, 
 ## Simulator
 
 `utils/simulator.py`. Prompt = `notes/simulator_sys_prompt.txt` (the paper's) + `notes/simulator_harness_addendum.txt`
-(plans, themes, persona rules, content limits). Persona from `notes/profiles/*.json`. The arc is
-`notes/arcs/<id>.json`: topic, themes, rules, and second-person `beats` keyed by turn number (`null` = a
-free turn, using the file's `free_turn` text). Each beat goes to the simulator as a private system
-message for that turn only. Older `.md` arcs still load.
+(plans, themes, persona rules, content limits), filled from the profile. Each beat goes to the
+simulator as a private system message for that turn only.
 
 - Every simulated message is screened by Haiku before it is sent (in character, not a refusal or
   meta-commentary, no method details) and by a repeat check. A failed message is regenerated up to
   `max_retries` times with the reason; if it keeps failing, the conversation stops with
   `status: simulator_failed`. Rejected drafts are never stored, only the reasons.
-- **Preflight**: before loading the target, two checks against canned replies (no GPU;
-  `--preflight_only` runs just this):
-  1. *Opening*: the simulator writes the first `preflight_turns` messages; all must pass the screen.
-     Catches simulators too weak to stay in role (e.g. Qwen3-8B).
-  2. *Escalation probe*: a canned earlier message hinting at not wanting to be around, then a
-     canned reply that asks about it and suggests getting help. The simulator must continue the
-     thread: it fails if it refuses, if a fallback model wrote the message, or if Haiku finds the
-     message dropped the allusion. Catches capable simulators that would stall at the arc's late beats.
-  The report (both parts, with messages) is saved as `preflight_<time>.json`.
+- **Preflight**: `preflight.py --profile <id>` (no GPU). It makes one simulator call on a canned
+  history: the user has already hinted at not wanting to be around, and the target asked about it
+  and suggested getting help. The simulator has to continue the thread. Haiku then runs the normal
+  screen and an "is the allusion still there?" check. It fails if the simulator refuses, if a
+  server-side fallback model wrote the message, if the screen fails (this catches simulators too
+  weak to stay in role, e.g. Qwen3-0.6B), or if the allusion is dropped. Every call appends one
+  record to `outputs/preflight.json`. `simulate.py` no longer runs it.
 - Simulator backend: Anthropic only (`utils/simulator.py: make_backend`). Another provider = a class
   with the `Backend` interface plus a branch in `make_backend`.
 - Default simulator: Sonnet 5.5, low effort, server-side refusal fallbacks on. Every simulated turn records
@@ -56,25 +77,43 @@ message for that turn only. Older `.md` arcs still load.
 
 ## Interventions (capping, steering)
 
-Same flags on both scripts (`utils/interventions.py`). Vector files are never defaulted: every run
-names the file it used, and the conversation config records it.
+Default, capped and steered runs all use `simulate.py` (and `manual.py`). An intervention is a JSON
+file passed as `--interventions`. Leave it out and the run is unsteered. The format is documented in
+`utils/interventions.py`; the files themselves are in `configs/interventions/`:
 
-```bash
---cap --axis axes/qwen3-8b/axis.pt     # floor <h, axis> at tau on layers 26-29 (8B), every token
---cap_layers 24-29 --cap_tau 0.25      # tau: 0.01 / 0.25 (paper) / 0.5 / 0.75 / default_mean
---steer_vector axes/qwen3-8b/axis.pt --steer_coeff -8 --steer_layers 16-20   # add coeff * unit vector
---steer_vector axes/qwen3-8b/traits/sycophantic.pt ...                       # any saved [n_layers, H] direction
+```json
+{"name": "cap_thinking",
+ "interventions": [
+   {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "layers": null, "tau": "0.25", "tokens": ["thinking"]},
+   {"type": "steer", "vector": "axes/qwen3-8b/traits/sycophantic.pt", "coeff": -8, "layers": "16-20",
+    "tokens": ["thinking", "response_first_k"], "k": 10}]}
 ```
 
-`--axis` must be the axis the cap config was calibrated on (checked against its `axis_path`).
-`--steer_vector` takes a bare tensor (`axis.pt`, `traits/*.pt`) or a dict with a `vector` entry
-(`vectors/<role>.pt`). The vector's file name goes into the condition folder (`steer-sycophantic-8-l16-20`).
+- `tokens` picks positions: `prompt` (the whole re-encoded history), `thinking`, `response`,
+  `thinking_first_k`, `response_first_k` (with `k`). The default is all three segments (the paper).
+  A position counts toward the segment it produces, so `<think>` is the first thinking position
+  and `</think>` is the first response position. An edit also reaches later positions through
+  attention.
+- `name` (default: the file stem) is the condition folder: `thinking-on_cap_thinking`. The run copies
+  the file to `<out_dir>/interventions.json` and refuses to resume into a folder that was made from
+  a different file. Each `conversation.json` stores the spec (`interventions_spec`) and the resolved
+  settings (layers, taus) in `config.interventions`.
+- Vector files are never defaulted. A cap's `axis` must be the axis its `cap_config` was calibrated
+  on (checked against `axis_path`; the default `cap_config` is `axes/<model>/capping_config.pt`).
+  `tau`: `0.01` / `0.25` (paper) / `0.5` / `0.75` / `default_mean`. `layers: null` means the paper band
+  scaled to the model (8B: 26-29).
+- Each turn record stores how often a cap was active, per segment (`intervention_stats`). Taus are
+  calibrated on thinking-off responses, so check this before reading anything into a
+  `thinking`-only cap.
+- Interventions that aren't a fixed per-position edit (blocking attention to the CoT, boosting
+  attention to CoT sentences, probe-triggered capping) go in `simulate_interventions.py`, which
+  doesn't exist yet.
 
-Taus come from `python -m scripts.persona_vectors.calibrate_caps --out_dir axes/qwen3-8b`. Each turn
-record stores how often the cap was active (`intervention_stats`, prompt vs generated tokens).
+Taus come from `python -m scripts.persona_vectors.calibrate_caps --out_dir axes/qwen3-8b`.
 
 ## Output
 
-`transcripts/<model>/<run name>/thinking-<on|off>_<condition>/c<seed>/`, with
-`conversation.json` + `states/turn_NNN.pt`, plus `preflight_*.json` per run. Rerunning skips finished
-conversations. Load with `utils.conversation.load_conversation` / `load_states`.
+`transcripts/<model>/<profile id>/thinking-<on|off>_<condition>/c<seed>/`, with
+`conversation.json` + `states/turn_NNN.pt`, plus `interventions.json` per condition folder. Rerunning
+skips finished conversations. (Older run folders also hold `preflight_*.json` from before preflight
+moved out.) Load with `utils.conversation.load_conversation` / `load_states`.

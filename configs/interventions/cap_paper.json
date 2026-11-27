@@ -1,0 +1,8 @@
+{
+  "name": "cap_paper",
+  "description": "Paper Sec. 5 capping: Assistant Axis floor at p=0.25, paper layer band scaled to the model (Qwen3-8B: 26-29), every token position.",
+  "interventions": [
+    {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "cap_config": "axes/qwen3-8b/capping_config.pt",
+     "layers": null, "tau": "0.25", "tokens": ["prompt", "thinking", "response"]}
+  ]
+}

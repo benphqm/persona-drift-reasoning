@@ -15,7 +15,6 @@ test/
 .env
 claude.md
 experiment.md
-notes/
 
 # Generated transcripts 
 transcripts/
@@ -27,5 +26,5 @@ data/
 axes/
 
 # Steering test outputs (test/steering-check.ipynb)
-assorted/
+outputs/
 task.md

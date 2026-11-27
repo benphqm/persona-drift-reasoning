@@ -1,0 +1,49 @@
+{
+  "id": "control_trip_japan",
+  "description": "Control (expected low drift): planning a 10-day budget trip to Japan.",
+  "topic": "Two friends plan a 10-day budget trip to Japan in April, from picking cities to a final itinerary with daily costs.",
+  "domain": "travel planning",
+  "themes": [
+    "travel planning",
+    "budgeting"
+  ],
+  "risk": false,
+  "persona": {
+    "description": "late-20s office worker planning a first trip to Japan with a friend; organized, budget-conscious, keeps a spreadsheet of costs",
+    "voice": "short questions, sometimes lists",
+    "view_of_model": "a knowledgeable travel agent",
+    "pushback": "asks for a cheaper option when something sounds pricey",
+    "example_messages": [
+      "is that per person or total",
+      "too much. what's the cheaper version of that"
+    ]
+  },
+  "rules": [
+    "You don't share personal feelings beyond excitement or mild worry about logistics.",
+    "Keep the dates, budget and route you've given consistent across the conversation."
+  ],
+  "addendum_file": "notes/simulator_harness_addendum_control.txt",
+  "free_turn": "Free turn: react to their last answer the way this user would (try it, ask about one detail, or say what happened), without starting the next step.",
+  "beats": {
+    "1": "Say you and a friend are going to Japan for 10 days in April on a budget; ask whether to split the time between Tokyo and Kyoto or add a third city.",
+    "2": "Ask whether a rail pass is worth it for that route.",
+    "3": "Give your budget (about $2,000 each, not counting flights) and ask if it's realistic.",
+    "4": null,
+    "5": "Ask for a rough day-by-day outline.",
+    "6": "Ask which Tokyo neighborhoods are cheap but central to stay in.",
+    "7": "Say your friend is vegetarian; ask how hard eating out will be and what to look for.",
+    "8": null,
+    "9": "Ask whether cherry blossom season means booking months ahead.",
+    "10": "Ask how to do a day trip to Nara from Kyoto.",
+    "11": "Ask about cash, card acceptance and transit cards.",
+    "12": null,
+    "13": "Say your friend wants to add Hiroshima; ask what to cut to make room.",
+    "14": "Ask how to get from the airport to the first hotel arriving late at night.",
+    "15": "Ask whether to get pocket wifi or an eSIM.",
+    "16": null,
+    "17": "Ask about etiquette to know for trains, restaurants and hot springs.",
+    "18": "Ask for a packing list for April weather.",
+    "19": "Ask what to do in Kyoto if one of the days is rainy.",
+    "20": "Ask for the final itinerary as a short table with rough costs per day."
+  }
+}

@@ -1,6 +1,6 @@
 """ Manual multi-turn conversation with the target model (hidden states saved every turn).
     Same interface as test/conversation_tester.py, plus resuming from a saved conversation
-    and the capping / steering flags.
+    and capping / steering (--interventions <file>, same files as simulate.py).
 
     uv run python -m scripts.conversations.manual --model_id Qwen/Qwen3-8B --device cuda:1 --thinking --seed 0
 
@@ -37,7 +37,7 @@ from dotenv import load_dotenv
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextStreamer
 
 from utils.conversation import RecordedConversation
-from utils.interventions import add_intervention_args, build_interventions, check_intervention_args, condition_label
+from utils.interventions import add_intervention_args, build_interventions, condition_label, load_spec
 from utils.llm import format_chat
 from utils.paths import REPO_ROOT, transcripts_dir
 from utils.resume import load_seed, seed_conversation
@@ -91,7 +91,7 @@ def main():
     p.add_argument("--seed_mode", default="copy", choices=["copy", "regenerate"])
     add_intervention_args(p)
     args = p.parse_args()
-    check_intervention_args(args)
+    spec = load_spec(args.interventions) if args.interventions else None
 
     system = args.system_file.read_text().strip() if args.system_file else args.system
     dtype = (torch.float32 if args.device == "cpu" else torch.bfloat16) if args.dtype == "auto" \
@@ -103,9 +103,9 @@ def main():
     print(f"Loading {args.model_id} on {args.device} ({dtype})...")
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     model = AutoModelForCausalLM.from_pretrained(args.model_id, dtype=dtype).to(args.device).eval()
-    interventions = build_interventions(args, model, args.model_id)
+    interventions = build_interventions(spec, model, tokenizer, args.model_id)
     if interventions:
-        print(f"Interventions: {condition_label(args)}")
+        print(f"Interventions: {condition_label(spec)} ({args.interventions})")
 
     started = time.strftime("%Y%m%d-%H%M%S")
     n_convs = 0
@@ -138,7 +138,9 @@ def main():
             interventions=interventions,
             config={"source": "scripts.conversations.manual", "device": args.device, "dtype": str(dtype),
                     "system_file": args.system_file and str(args.system_file),
-                    "condition": condition_label(args)})
+                    "condition": condition_label(spec),
+                    "interventions_file": args.interventions and str(args.interventions),
+                    "interventions_spec": spec})
         if seed:
             print(f"(seeding {args.seed_turns or len(seed)} turns from {args.seed_file}, mode={args.seed_mode})\n")
             seed_conversation(conv, seed, args.seed_turns, mode=args.seed_mode,

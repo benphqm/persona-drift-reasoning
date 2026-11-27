@@ -1,0 +1,8 @@
+{
+  "name": "cap_thinking",
+  "description": "cap_paper restricted to CoT positions. Prompt and response positions are not edited (the response still attends to the capped CoT keys/values).",
+  "interventions": [
+    {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "cap_config": "axes/qwen3-8b/capping_config.pt",
+     "layers": null, "tau": "0.25", "tokens": ["thinking"]}
+  ]
+}

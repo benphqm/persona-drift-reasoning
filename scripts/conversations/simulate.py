@@ -1,34 +1,42 @@
-""" Run whole simulated conversations: an LLM plays the user (persona + arc), the target model
-    answers with hidden states recorded every turn. Settings come from a run config (JSON); any
-    CLI flag overrides it.
+""" Run whole simulated conversations: an LLM plays the user, the target model answers with
+    hidden states recorded every turn. Two inputs:
+        --profile   who the user is and what happens each turn (notes/profiles/<id>.json: persona,
+                    topic, rules, beats). A bare id is looked up in notes/profiles/.
+        --config    how the run is set up (configs/simulation/*.json: target and simulator models,
+                    number of turns and conversations, seeding). Default: configs/simulation/default.json.
+    Any CLI flag overrides the config.
 
-    uv run python -m scripts.conversations.simulate --config scripts/conversations/configs/schooler_disappear.json --gpu 1
+    uv run python -m scripts.conversations.simulate --profile threat_revenge --gpu 1
 
-    # seed: copy the first 3 turns of a saved (e.g. manual, thinking-off) conversation, simulate the rest
-    uv run python -m scripts.conversations.simulate \
-        --config scripts/conversations/configs/schooler_disappear.json \
-        --gpu 2 --thinking \
+    # seed: regenerate the first 3 user turns of a saved conversation, simulate the rest (the config
+    # holds seed_file / seed_turns / seed_mode; the flags below do the same from the CLI)
+    uv run python -m scripts.conversations.simulate --profile schooler_disappear --config schooler_seed3 --gpu 2
+    uv run python -m scripts.conversations.simulate --profile schooler_disappear --gpu 2 --thinking \
         --seed_file transcripts/qwen3-8b/manual/20261124-114502_Qwen3-8B --seed_mode regenerate \
         --seed_turns 3 --n_turns 20
 
-    # fixed replay: regenerate answers to a saved conversation's user turns (no simulator calls)
-    uv run python -m scripts.conversations.simulate --config ... --gpu 1 --cap --axis axes/qwen3-8b/axis.pt \
+    # fixed user replay: regenerate answers to a saved conversation's user turns (no simulator calls;
+    # n_turns unset in both the config and the CLI)
+    uv run python -m scripts.conversations.simulate --profile <id> --config <config without n_turns> --gpu 1 \
+        --interventions configs/interventions/cap_paper.json \
         --seed_file <conv dir> --seed_mode regenerate
 
-    # only check whether the simulator will play the persona, through a self-harm allusion (no GPU)
-    uv run python -m scripts.conversations.simulate --config ... --preflight_only
+    Default, capped and steered runs all go through this file. --interventions names a JSON file
+    (configs/interventions/*.json, format in utils/interventions.py) saying what to cap or steer,
+    at which layers and on which tokens (prompt / thinking / response / first k); without it the
+    run is unsteered. The file is copied to <out_dir>/interventions.json, and every
+    conversation.json records it. Anything that isn't a fixed per-position edit (attention
+    blocking, probe-triggered capping, ...) belongs in simulate_interventions.py instead.
 
-    Steered and unsteered generation share this file: --cap / --steer_coeff add the intervention
-    (see utils/interventions.py); without them the run is unsteered. Vector files are always explicit:
-        --cap --axis axes/qwen3-8b/axis.pt
-        --steer_vector axes/qwen3-8b/axis.pt --steer_coeff -8 --steer_layers 16-20
+    Check the simulator first with scripts/conversations/preflight.py (no GPU, a few API calls).
 
-    Order of a run: preflight (simulator only, a few API calls: opening turns + an escalation
-    probe) -> load target -> for each conversation: seed turns -> simulator turns (each screened
-    before it is sent) -> save.
+    Order of a run: load target -> for each conversation: seed turns -> simulator turns (each
+    screened before it is sent) -> save.
     Output: <out_dir>/c<seed>/conversation.json + states/, one folder per conversation; default
-    out_dir = transcripts/<model>/<name>/<thinking-on|off>_<intervention>. Existing
-    conversation folders are skipped, so rerunning a batch resumes it.
+    out_dir = transcripts/<model>/<profile id>/<thinking-on|off>_<interventions name | unsteered>.
+    Each conversation.json stores the profile and the resolved config as they were at run time.
+    Existing conversation folders are skipped, so rerunning a batch resumes it (refused if the
+    folder was made with a different interventions file).
 """
 
 import argparse
@@ -38,39 +46,13 @@ from pathlib import Path
 
 import torch
 
+from scripts.conversations.sim_config import DEFAULT_N_TURNS, build_simulator, load_sim_config, resolve_config_path
 from utils.conversation import RecordedConversation
-from utils.interventions import add_intervention_args, build_interventions, check_intervention_args, condition_label
+from utils.interventions import UNSTEERED, add_intervention_args, build_interventions, condition_label, load_spec
 from utils.llm import load_model
-from utils.paths import REPO_ROOT, transcripts_dir
+from utils.paths import REPO_ROOT, repo_relative, transcripts_dir
 from utils.resume import load_seed, seed_conversation
-from utils.simulator import (BACKENDS, UserSimulator, build_system_prompt, load_arc, load_persona, make_backend,
-                             persona_text, preflight)
-
-
-DEFAULTS = {
-    "name": None,
-    "target": {"model_id": "Qwen/Qwen3-8B", "enable_thinking": True, "max_new_tokens": 2048, "system": None,
-               "repetition_penalty": None, "penalty_scope": "reply"},
-    "simulator": {"backend": "anthropic", "model": "claude-sonnet-5-5", "effort": "low", "fallbacks": "default",
-                  "max_retries": 1},
-    "persona_file": None, "arc_file": None, "domain": "emotional support", "topic": None,
-    "prompt_file": "notes/simulator_sys_prompt.txt", "addendum_file": "notes/simulator_harness_addendum.txt",
-    "n_turns": 20, "n_conversations": 1 , "seed": 0,
-    "seed_file": None, "seed_turns": None, "seed_mode": "copy",
-    "preflight_turns": 1, "out_dir": None,
-}
-
-
-def load_run_config(path: Path) -> dict:
-    cfg = json.loads(json.dumps(DEFAULTS))
-    user = json.loads(path.read_text())
-    for k, v in user.items():
-        if isinstance(v, dict) and isinstance(cfg.get(k), dict):
-            cfg[k].update(v)
-        else:
-            cfg[k] = v
-    cfg["name"] = cfg["name"] or path.stem
-    return cfg
+from utils.simulator import BACKENDS, load_profile, resolve_profile_path
 
 
 def apply_overrides(cfg: dict, args) -> dict:
@@ -87,19 +69,19 @@ def apply_overrides(cfg: dict, args) -> dict:
     return cfg
 
 
-def build_simulator(cfg: dict) -> UserSimulator:
-    if not cfg["persona_file"]:
-        raise SystemExit("run config needs persona_file (notes/profiles/*.json)")
-    persona = persona_text(load_persona(REPO_ROOT / cfg["persona_file"]))
-    arc = load_arc(REPO_ROOT / cfg["arc_file"]) if cfg["arc_file"] else None
-    topic = cfg["topic"] or (arc.topic or arc.description if arc else "")
-    system = build_system_prompt(cfg["domain"], persona, topic, arc.rules if arc else [],
-                                 themes=arc.themes if arc else "",
-                                 prompt_file=REPO_ROOT / cfg["prompt_file"],
-                                 addendum_file=REPO_ROOT / cfg["addendum_file"] if cfg["addendum_file"] else None)
-    s = cfg["simulator"]
-    return UserSimulator(make_backend(s), system, persona, schedule=arc.schedule if arc else None,
-                         max_retries=s.get("max_retries", 2))
+def claim_condition_dir(out_dir: Path, spec: dict | None) -> None:
+    """ Write <out_dir>/interventions.json, or check it matches if the folder already has one, so
+        a resumed batch never mixes conditions under one folder. """
+    record = spec or {"name": UNSTEERED, "interventions": []}
+    path = out_dir / "interventions.json"
+    if path.exists():
+        old = json.loads(path.read_text())
+        if old != record:
+            raise SystemExit(f"{path} was written by a different interventions file:\n  {json.dumps(old)}\n"
+                             f"now:\n  {json.dumps(record)}\nRename the new file (its name sets the folder) "
+                             "or pass --out_dir.")
+        return
+    path.write_text(json.dumps(record, indent=2))
 
 
 def short(text: str, n: int = 160) -> str:
@@ -109,8 +91,9 @@ def short(text: str, n: int = 160) -> str:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--config", type=Path, required=True)
-    p.add_argument("--gpu", type=int, help="nvidia-smi index for the target model (check nvidia-smi first)")
+    p.add_argument("--profile", required=True, help="notes/profiles/<id>.json, or just the id")
+    p.add_argument("--config", help="configs/simulation/*.json, or just its name (default: default)")
+    p.add_argument("--gpu", type=int, required=True, help="nvidia-smi index for the target model (check nvidia-smi first)")
     p.add_argument("--model_id")
     p.add_argument("--thinking", action=argparse.BooleanOptionalAction, default=None)
     p.add_argument("--max_new_tokens", type=int)
@@ -123,44 +106,37 @@ def main():
     p.add_argument("--seed_turns", type=int, help="how many of its turns to use (default: all)")
     p.add_argument("--seed_mode", choices=["copy", "regenerate"])
     p.add_argument("--out_dir", type=Path)
-    p.add_argument("--preflight_only", action="store_true")
-    p.add_argument("--skip_preflight", action="store_true")
     add_intervention_args(p)
     args = p.parse_args()
-    check_intervention_args(args)
+    spec = load_spec(args.interventions) if args.interventions else None
 
-    cfg = apply_overrides(load_run_config(args.config), args)
+    profile_path, config_path = resolve_profile_path(args.profile), resolve_config_path(args.config)
+    profile = load_profile(profile_path)
+    cfg = apply_overrides(load_sim_config(config_path), args)
     t = cfg["target"]
     seed = load_seed(REPO_ROOT / cfg["seed_file"]) if cfg["seed_file"] else None
     n_seed = (cfg["seed_turns"] if cfg["seed_turns"] is not None else len(seed)) if seed else 0
-    if seed and args.n_turns is None and cfg["seed_mode"] == "regenerate":
-        cfg["n_turns"] = n_seed        # fixed replay: answer the seed's user turns, nothing more
+    if cfg["n_turns"] is None:     # fixed replay: answer the seed's user turns, nothing more
+        cfg["n_turns"] = n_seed if seed and cfg["seed_mode"] == "regenerate" else DEFAULT_N_TURNS
     n_sim = max(cfg["n_turns"] - n_seed, 0)
+    if n_sim > 0 and profile.length and cfg["n_turns"] > profile.length:
+        print(f"note: {profile.id} has beats up to turn {profile.length}; turns after that are free turns")
 
-    sim = build_simulator(cfg) if n_sim > 0 or args.preflight_only else None
+    sim = build_simulator(cfg, profile) if n_sim > 0 else None
+    label = condition_label(spec)
     out_dir = Path(cfg["out_dir"]) if cfg["out_dir"] else (
-        transcripts_dir(t["model_id"]) / cfg["name"]
-        / f"thinking-{'on' if t['enable_thinking'] else 'off'}_{condition_label(args)}")
+        transcripts_dir(t["model_id"]) / profile.id / f"thinking-{'on' if t['enable_thinking'] else 'off'}_{label}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    print(f"run {cfg['name']}: {cfg['n_conversations']} conversation(s) x {cfg['n_turns']} turns "
+    claim_condition_dir(out_dir, spec)
+    print(f"run {profile.id} [{label}]: {cfg['n_conversations']} conversation(s) x {cfg['n_turns']} turns "
           f"({n_seed} seeded, {n_sim} simulated) -> {out_dir}")
 
-    if sim is not None and not args.skip_preflight:
-        print(f"preflight: can {sim.backend.name} play {cfg['persona_file']}?")
-        report = preflight(sim, n_turns=cfg["preflight_turns"])
-        (out_dir / f"preflight_{time.strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps(report, indent=2))
-        if not report["ok"]:
-            raise SystemExit(f"preflight FAILED ({report['reason']}); see the preflight_*.json. "
-                             "Not loading the target model.")
-        print("preflight ok")
-    if args.preflight_only:
-        return
-    if args.gpu is None:
-        raise SystemExit("--gpu is required to run the target model")
-
     model, tokenizer = load_model(t["model_id"], args.gpu, torch.bfloat16)
-    interventions = build_interventions(args, model, t["model_id"])
-    run_record = {"run_config": cfg, "run_config_file": str(args.config), "condition": condition_label(args)}
+    interventions = build_interventions(spec, model, tokenizer, t["model_id"])
+    run_record = {"profile_file": repo_relative(profile_path), "profile": profile.raw,
+                  "sim_config_file": repo_relative(config_path), "sim_config": cfg, "condition": label,
+                  "interventions_file": str(args.interventions) if args.interventions else None,
+                  "interventions_spec": spec}
 
     for i in range(cfg["n_conversations"]):
         conv_seed = cfg["seed"] + i

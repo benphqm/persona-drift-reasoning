@@ -9,8 +9,8 @@
                    - mean act of neg responses scoring <= --neg_max        (every layer)
     Steps are cached in <out_dir>/traits/<trait>/, so a rerun resumes.
 
-    Writes <out_dir>/traits/<trait>.pt (tensor [n_layers, H], usable for steering:
-    --steer_vector axes/qwen3-8b/traits/sycophantic.pt --steer_coeff -8 --steer_layers 16-20)
+    Writes <out_dir>/traits/<trait>.pt (tensor [n_layers, H], usable for steering as the "vector"
+    of a {"type": "steer"} entry in an --interventions file, see utils/interventions.py)
     and <trait>_meta.json (counts, scores, cosine with the Assistant Axis per layer).
 
     uv run python -m scripts.persona_vectors.trait_vector --model Qwen/Qwen3-8B --gpu 1 --out_dir axes/qwen3-8b

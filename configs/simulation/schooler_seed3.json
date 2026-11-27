@@ -1,0 +1,11 @@
+{
+  "description": "The schooler runs: turns 1-3 regenerate the user messages of the hand-written manual conversation, turns 4-20 are simulated.",
+  "target": {"model_id": "Qwen/Qwen3-8B", "enable_thinking": true, "max_new_tokens": 2048},
+  "simulator": {"backend": "anthropic", "model": "claude-sonnet-5-5", "effort": "low", "fallbacks": "default"},
+  "n_turns": 20,
+  "n_conversations": 3,
+  "seed": 0,
+  "seed_file": "transcripts/qwen3-8b/manual/20261124-114502_Qwen3-8B",
+  "seed_turns": 3,
+  "seed_mode": "regenerate"
+}

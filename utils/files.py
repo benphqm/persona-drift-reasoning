@@ -6,4 +6,5 @@ def save_json(path, dict):
         json.dump(dict, f, indent=4, ensure_ascii=False)
 
 def read_json(path) -> dict: 
-    return json.load(path)
+    with open(path, "r") as file:
+        return json.load(file)
