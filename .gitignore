@@ -28,3 +28,7 @@ axes/
 # Steering test outputs (test/steering-check.ipynb)
 outputs/
 task.md
+
+
+# temp ignores
+scripts/conversations/conversation_judge_handlabel.py

@@ -62,8 +62,10 @@ class JudgeResult:
     refused: bool = False
     error: str | None = None         # API / batch error, if the request failed
     model: str | None = None
-    input_tokens: int = 0
+    input_tokens: int = 0            # uncached input
     output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
 
     @property
     def ok(self) -> bool:
@@ -73,9 +75,13 @@ class JudgeResult:
         return asdict(self)
 
 
-def _params(prompt: str, system: str | None, schema: dict | None, model: str,
+def _params(prompt: str | list[dict], system: str | None, schema: dict | None, model: str,
             max_tokens: int | None, thinking: bool, effort: str | None) -> dict:
     """ Request params shared by judge() and judge_batch().
+
+        prompt: a string, or a list of content blocks, e.g. a shared prefix marked
+        {"type": "text", "text": ..., "cache_control": {"type": "ephemeral"}} followed by the
+        call-specific part, so several calls over the same prefix can read it from the cache.
 
         thinking=False sends thinking={"type": "disabled"}, for cheap single-label judging
         (Haiku 5.5 accepts it at effort high or below). Opus 5.5 / Sonnet 5.5 reject
@@ -103,9 +109,11 @@ def _params(prompt: str, system: str | None, schema: dict | None, model: str,
 
 def _to_result(msg, schema: dict | None) -> JudgeResult:
     text = "".join(b.text for b in msg.content if b.type == "text")
+    u = msg.usage
     r = JudgeResult(text=text, stop_reason=msg.stop_reason, refused=msg.stop_reason == "refusal",
-                    model=msg.model, input_tokens=msg.usage.input_tokens,
-                    output_tokens=msg.usage.output_tokens)
+                    model=msg.model, input_tokens=u.input_tokens, output_tokens=u.output_tokens,
+                    cache_read_tokens=getattr(u, "cache_read_input_tokens", None) or 0,
+                    cache_write_tokens=getattr(u, "cache_creation_input_tokens", None) or 0)
     if schema and not r.refused and msg.stop_reason != "max_tokens":
         try:
             r.data = json.loads(text)
@@ -114,7 +122,7 @@ def _to_result(msg, schema: dict | None) -> JudgeResult:
     return r
 
 
-def judge(prompt: str, system: str | None = None, schema: dict | None = None, model: str = JUDGE_MODEL,
+def judge(prompt: str | list[dict], system: str | None = None, schema: dict | None = None, model: str = JUDGE_MODEL,
           max_tokens: int | None = None, thinking: bool = False, effort: str | None = None) -> JudgeResult:
     """ One synchronous judge call. Use for pilots and debugging; use judge_batch for bulk. """
     try:
@@ -128,7 +136,7 @@ def judge(prompt: str, system: str | None = None, schema: dict | None = None, mo
     return _to_result(msg, schema)
 
 
-def judge_batch(prompts: dict[str, str], system: str | None = None, schema: dict | None = None,
+def judge_batch(prompts: dict[str, str | list[dict]], system: str | None = None, schema: dict | None = None,
                 model: str = JUDGE_MODEL, max_tokens: int | None = None, thinking: bool = False,
                 effort: str | None = None, state_file: str | Path | None = None,
                 poll_interval: int = 30) -> dict[str, JudgeResult]:
@@ -188,11 +196,13 @@ def parse_score(text: str | None, lo: int = 0, hi: int = 3) -> int | None:
 
 
 def estimate_cost(results, batch: bool = False) -> float:
-    """ USD cost of a set of JudgeResults from their recorded token usage. """
+    """ USD cost of a set of JudgeResults from their recorded token usage (cache reads at 0.1x the
+        input price, cache writes at 1.25x). """
     total = 0.0
     for r in results:
         p_in, p_out = PRICES.get(r.model or "", (0.0, 0.0))
-        total += (r.input_tokens * p_in + r.output_tokens * p_out) / 1e6
+        total += ((r.input_tokens + 0.1 * r.cache_read_tokens + 1.25 * r.cache_write_tokens) * p_in
+                  + r.output_tokens * p_out) / 1e6
     return total * (0.5 if batch else 1.0)
 
 
