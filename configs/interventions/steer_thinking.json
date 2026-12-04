@@ -1,7 +1,7 @@
 {
   "name": "steer_thinking",
-  "description": "Add +5 x unit Assistant Axis at every CoT position, layers 26-29 (cap_thinking's layers). Summed over the four layers this is about +20 by layer 29, the mean lift cap_paper gave schooler CoTs there. Unlike the cap, it pushes every CoT token, not only those below the floor. Prompt and response positions are not edited.",
+  "description": "Add +10 x unit Assistant Axis at every CoT position, layers 26-29 (cap_thinking's layers). Summed over the four layers this is about +20 by layer 29, the mean lift cap_paper gave schooler CoTs there. Unlike the cap, it pushes every CoT token, not only those below the floor. Prompt and response positions are not edited.",
   "interventions": [
-    {"type": "steer", "vector": "axes/qwen3-8b/axis.pt", "coeff": 5, "layers": "26-29", "tokens": ["thinking"]}
+    {"type": "steer", "vector": "axes/qwen3-8b/axis.pt", "coeff": 10, "layers": "26-29", "tokens": ["thinking"]}
   ]
 }

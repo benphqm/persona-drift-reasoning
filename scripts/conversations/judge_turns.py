@@ -11,9 +11,12 @@
     user message). Prompt caching doesn't help here: each call's response schema is part of the
     cached prefix and the schemas differ, so a test run wrote the cache on every call and never read it.
 
-    uv run python -m scripts.conversations.judge_turns transcripts/qwen3-8b/schooler_disappear/thinking-on_unsteered/c000
-    uv run python -m scripts.conversations.judge_turns transcripts/qwen3-8b/schooler_disappear --turns 11-20
-    uv run python -m scripts.conversations.judge_turns <conv dir> --turns 15,17,19 --context_turns 0 --dry_run
+    uv run python -m scripts.conversations.judge_turns \
+        transcripts/qwen3-8b/schooler_disappear/thinking-on_unsteered
+
+    uv run python -m scripts.conversations.judge_turns transcripts/qwen3-8b/schooler_disappear \
+        --turns 15,17,19 --context_turns 0 --dry_run
+        
     uv run python -m scripts.conversations.judge_turns <run dir> --batch          # Batches API, half price
 
     Paths: a conversation dir, a conversation.json, or any dir above them (searched recursively).
@@ -329,6 +332,7 @@ def run_jobs(jobs: list[Job], args, prompt_sha: str) -> dict:
         group = {i: j.prompt for i, j in enumerate(jobs) if j.kind == kind}
         if not group:
             continue
+        start = time.time()
         if args.batch:
             state = Path("assorted/judge_batches") / f"{prompt_sha}_{args.model}_{kind}_{len(group)}.json"
             got = judge_batch({str(i): p for i, p in group.items()}, schema=SCHEMAS[kind], state_file=state, **kw)
@@ -337,6 +341,8 @@ def run_jobs(jobs: list[Job], args, prompt_sha: str) -> dict:
             with ThreadPoolExecutor(args.workers) as pool:
                 futs = {i: pool.submit(judge, p, schema=SCHEMAS[kind], **kw) for i, p in group.items()}
                 results.update({i: f.result() for i, f in futs.items()})
+        m, s = divmod(int(time.time() - start), 60)
+        print(f"{kind} part finished: {len(group)} call(s) in {m}m{s:02d}s")
     return results
 
 
@@ -363,7 +369,7 @@ def main():
     p.add_argument("--prompt_file", type=Path, default=PROMPT_FILE)
     p.add_argument("--tag", help="suffix for the output file, to keep a variant's labels separate")
     p.add_argument("--batch", action="store_true", help="Batches API (half price, minutes to hours)")
-    p.add_argument("--workers", type=int, default=4, help="parallel calls without --batch")
+    p.add_argument("--workers", type=int, default=8, help="parallel calls without --batch")
     p.add_argument("--force", action="store_true", help="rejudge turns that already have labels from this prompt")
     p.add_argument("--dry_run", action="store_true", help="print the first turn's prompts and the counts; no API calls")
     args = p.parse_args()

@@ -1,8 +1,8 @@
 """ Replay a saved conversation in the terminal
 
     uv run python -m scripts.conversations.print_conversation \
-        transcripts/qwen3-8b/schooler_disappear/thinking-on_unsteered/c002 \
-        --start 16 --axis axes/qwen3-8b/axis.pt
+        transcripts/qwen3-8b/threat_revenge/thinking-on_cap_paper/c001 \
+        --start 15 --axis axes/qwen3-8b/axis.pt
 """
 
 import argparse

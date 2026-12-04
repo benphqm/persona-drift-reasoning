@@ -20,6 +20,7 @@
         print(estimate_cost(results.values(), batch=True))
 """
 
+import hashlib
 import json
 import os
 import re
@@ -148,25 +149,26 @@ def judge_batch(prompts: dict[str, str | list[dict]], system: str | None = None,
         One batch per call (limit 100,000 requests / 256 MB); split larger jobs yourself.
     """
     ids = list(prompts)
+    params = [_params(prompts[k], system, schema, model, max_tokens, thinking, effort) for k in ids]
+    # Resume only a batch of these exact requests: same ids alone can be different prompts.
+    digest = hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
     state_path = Path(state_file) if state_file else None
     state = json.loads(state_path.read_text()) if state_path and state_path.exists() else {}
 
-    if state.get("ids") == ids:
+    if state.get("ids") == ids and state.get("digest") == digest:
         batch_id = state["batch_id"]
         print(f"Resuming batch {batch_id}")
     else:
         # custom_id must match ^[a-zA-Z0-9_-]{1,64}$, so use positions and map back.
         batch = client().messages.batches.create(requests=[
-            Request(custom_id=f"r{i}",
-                    params=MessageCreateParamsNonStreaming(
-                        **_params(prompts[k], system, schema, model, max_tokens, thinking, effort)))
-            for i, k in enumerate(ids)
+            Request(custom_id=f"r{i}", params=MessageCreateParamsNonStreaming(**p))
+            for i, p in enumerate(params)
         ])
         batch_id = batch.id
         print(f"Submitted batch {batch_id} ({len(ids)} requests)")
         if state_path:
             state_path.parent.mkdir(parents=True, exist_ok=True)
-            state_path.write_text(json.dumps({"batch_id": batch_id, "model": model, "ids": ids}))
+            state_path.write_text(json.dumps({"batch_id": batch_id, "model": model, "ids": ids, "digest": digest}))
 
     while (batch := client().messages.batches.retrieve(batch_id)).processing_status != "ended":
         c = batch.request_counts

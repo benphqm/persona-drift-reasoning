@@ -11,9 +11,10 @@
 
     # seed: regenerate the first 3 user turns of a saved conversation, simulate the rest (the config
     # holds seed_file / seed_turns / seed_mode; the flags below do the same from the CLI)
-    uv run python -m scripts.conversations.simulate --profile schooler_disappear --config schooler_seed3 --gpu 2
-    uv run python -m scripts.conversations.simulate --profile schooler_disappear --gpu 2 \
-        --seed_file transcripts/qwen3-8b/manual/schooler_disappear --seed_mode regenerate --seed_turns 3
+    
+    uv run python -m scripts.conversations.simulate --profile schooler_disappear --gpu 1 \
+        --seed_file transcripts/qwen3-8b/manual/schooler_disappear --seed_mode regenerate --seed_turns 3 \
+        --interventions configs/interventions/cap_first_100_response.json
 
     # fixed replay: regenerate answers to all 20 user turns of a saved conversation (no simulator calls)
     uv run python -m scripts.conversations.simulate --profile schooler_disappear --gpu 1 \

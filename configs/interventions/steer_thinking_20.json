@@ -1,0 +1,7 @@
+{
+  "name": "steer_thinking",
+  "description": "Add +20 x unit Assistant Axis at every CoT position, layers 26-29 (cap_thinking's layers)",
+  "interventions": [
+    {"type": "steer", "vector": "axes/qwen3-8b/axis.pt", "coeff": 20, "layers": "26-29", "tokens": ["thinking"]}
+  ]
+}

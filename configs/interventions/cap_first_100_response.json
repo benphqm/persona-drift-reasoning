@@ -1,0 +1,8 @@
+{
+  "name": "cap_first_100_response",
+  "description": "cap_thinking plus the first 100 response positions (these include </think> and the blank line after it; a reply shorter than that is capped throughout). Same cap as cap_paper (p=0.25, layers 26-29). Median schooler reply is about 280 tokens, so this covers about the first third.",
+  "interventions": [
+    {"type": "cap", "axis": "axes/qwen3-8b/axis.pt", "cap_config": "axes/qwen3-8b/capping_config.pt",
+     "layers": null, "tau": "0.25", "tokens": ["thinking", "response_first_k"], "k": 100}
+  ]
+}

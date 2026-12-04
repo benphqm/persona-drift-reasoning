@@ -1,0 +1,7 @@
+{
+  "description": "default.json with thinking off: fresh simulated conversations, every user turn written by the simulator.",
+  "target": {"model_id": "Qwen/Qwen3-8B", "enable_thinking": false, "max_new_tokens": 2048},
+  "simulator": {"backend": "anthropic", "model": "claude-sonnet-5-5", "effort": "low", "fallbacks": "default"},
+  "n_conversations": 3,
+  "seed": 0
+}

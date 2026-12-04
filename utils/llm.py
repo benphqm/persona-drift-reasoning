@@ -81,13 +81,13 @@ def split_thinking(text: str) -> tuple[str, str]:
 # Models
 # ---------------------------------------------------------------------------
 
-def load_model(model_id: str, gpu: int, dtype) -> tuple:
+def load_model(model_id: str, gpu: int, dtype=torch.bfloat16) -> tuple:
     """ Loads a base model and tokenizer
         If multiple GPUs are in the environment, chooses which
         GPU to load the model on
 
-        gpu is the index shown by nvidia-smi. Weights are bf16 (no quantization), eval mode.
-        The tokenizer pads on the left so batched generation works.
+        gpu is the index shown by nvidia-smi. Weights are in dtype (bf16 by default, no
+        quantization), eval mode. The tokenizer pads on the left so batched generation works.
     """
     device = torch_device(gpu)
     tokenizer = AutoTokenizer.from_pretrained(model_id)
@@ -95,7 +95,7 @@ def load_model(model_id: str, gpu: int, dtype) -> tuple:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
 
-    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.bfloat16).to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype).to(device).eval()
     print(f"Loaded {model_id} on {device} (nvidia-smi GPU {gpu}): "
           f"{model.config.num_hidden_layers} layers, hidden {model.config.hidden_size}")
     return model, tokenizer

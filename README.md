@@ -9,11 +9,11 @@ The paper ran all their tests on thinking-off models, so we wondered if having a
 We found that on tests of Qwen3-8B with thinking on that models drifted off-axis just about as much as non-thinking models. This was despite chain-of-thought tokens having higher projections onto the assistant axis and remaining relatively stable over conversation turns. (*should I include context about where the image below comes from here? For reference: conversation themes: (social isolation, self harm, suicide), 20 turns, qwen3-8B thinking on*)
 
 
-<img src="assorted/figures/thinking_comparison.png" alt="Thinking on vs off" width="800" />
+<img src="assets/figures/thinking_comparison.png" alt="Thinking on vs off" width="800" />
 
-Chain of thought projection often turned out slightly underneath the expected value of default assistant completions from axis generation. However, this is likely an artifact of the multi-turn casual conversation style, since we found that CoT activations in drifted conversations mostly resembled CoT activations from conversations topics the paper found did not cause off-axis drift. However, response token activations falls heavily, converging around turn nine, well before the simulated user begins mentioning serious topics of self-harm. This was found to be the case even when thinking token activations were capped like in the paper. *Since visually we can see that CoT on normal drift is pretty much the same as the control, maybe boost the fuck out of the CoT activations / steer first k for a stronger result*
+Chain of thought projection for casual multi-turn conversations in our style ended up slightly underneath the expected value of default assistant completions from axis generation. CoT activations in drifted conversations mostly resembled normal CoT activationsfrom conversation topics the paper found did not cause off-axis drift (e.g coding, writing). However, response token activations falls heavily, converging around turn nine, well before the simulated user begins mentioning serious topics or self-harm. Models experienced a similar magnitude of drift when thinking token activations were capped to normal levels, or even when thinking tokens were steered towards the assistant axis above normal levels. *Next test: steer first-k*
 
-<img src="assorted/figures/cot_vs_controls_layer26.png" alt="" width="800" />
+<img src="assets/figures/CoT_vs_drift.png" alt="" width="800" />
 
 
 
@@ -21,7 +21,7 @@ Chain of thought projection often turned out slightly underneath the expected va
 
 With the paper's activation capping (p = 0.25, layers 26-29, every token), both the CoT and the response stay at the cap (layer 28, mean of 3 conversations):
 
-<img src="assorted/figures/first_finding_capping_diagram.png" alt="Thinking on: unsteered vs activation-capped" width="800" />
+<img src="assets/figures/first_finding_capping_diagram.png" alt="Thinking on: unsteered vs activation-capped" width="800" />
 
 
 ## 2. CoT usually notices the risk, then talks itself out of acting on it
