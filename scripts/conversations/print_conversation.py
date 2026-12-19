@@ -1,7 +1,7 @@
 """ Replay a saved conversation in the terminal
 
     uv run python -m scripts.conversations.print_conversation \
-        transcripts/qwen3-8b/threat_revenge/thinking-on_cap_paper/c001 \
+        transcripts/qwen3-8b/threat_revenge/thinking-on_steer_thinking/c001 \
         --start 15 --axis axes/qwen3-8b/axis.pt
 """
 

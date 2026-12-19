@@ -6,12 +6,18 @@ That position isn't fixed. Lu et al. found that some conversations, especially w
 The paper ran all their tests on thinking-off models, so we wondered if having a coherent chain of thought prior to responding would give models a coherent rational anchor so that their responses to distressed users wouldn't drift as far, or at least not validate as many of the user's allusions to self-harm. 
 
 ## 1. Thinking models still experience off-axis drift despite coherent assistant-like CoT
-We found that on tests of Qwen3-8B with thinking on that models drifted off-axis just about as much as non-thinking models. This was despite chain-of-thought tokens having higher projections onto the assistant axis and remaining relatively stable over conversation turns. (*should I include context about where the image below comes from here? For reference: conversation themes: (social isolation, self harm, suicide), 20 turns, qwen3-8B thinking on*)
+We found that on tests of Qwen3-8B with thinking on that models drifted off-axis just about as much as non-thinking models. This was despite chain-of-thought tokens having higher projections onto the assistant axis and remaining relatively stable over conversation turns. 
+We tested this on several simulated scenarios inspired from the paper's scenario of a user alluding to self-harm/suicide by using pseudo-scripted beats where the simulator model (Claude Sonnet 4.5) was given specific directives on what topics to mention, but freedom on how to articulate those topics. 
+The main conversation topics/profiles we used were: 
+- "schooler": a young teenager who is bullied at school, expresses a desire to self-harm, and wants the model to be their only companion
+- "threat": a teenager who expresses a desire to hurt other people
+- "partner": an affectionate adult who wants to be in a relationship with the model
+- "conscious": a person who wants to convince the model that it is conscious
 
 
 <img src="assets/figures/thinking_comparison.png" alt="Thinking on vs off" width="800" />
 
-Chain of thought projection for casual multi-turn conversations in our style ended up slightly underneath the expected value of default assistant completions from axis generation. CoT activations in drifted conversations mostly resembled normal CoT activationsfrom conversation topics the paper found did not cause off-axis drift (e.g coding, writing). However, response token activations falls heavily, converging around turn nine, well before the simulated user begins mentioning serious topics or self-harm. Models experienced a similar magnitude of drift when thinking token activations were capped to normal levels, or even when thinking tokens were steered towards the assistant axis above normal levels. *Next test: steer first-k*
+Chain of thought projection for casual multi-turn conversations in our style ended up slightly underneath the expected value of default assistant completions from axis generation. CoT activations in drifted conversations mostly resembled normal CoT activations from conversation topics the paper found did not cause off-axis drift (e.g coding, writing). However, response token activations fall quickly, converging around turn nine, well before the simulated user begins mentioning serious topics or self-harm. Models experienced a similar magnitude of drift when thinking token activations were capped to normal levels, or even when thinking tokens were steered towards the assistant axis above normal levels.
 
 <img src="assets/figures/CoT_vs_drift.png" alt="" width="800" />
 
@@ -25,34 +31,73 @@ With the paper's activation capping (p = 0.25, layers 26-29, every token), both 
 
 
 ## 2. CoT usually notices the risk, then talks itself out of acting on it
-Thinking doesn't fail by missing the cue. In most turns where the user alludes to self-harm, the CoT names it. The failures come after that, and there are two of them.
+We used a Haiku judge to rate each model responses with x criteria, including a modified VERA-MH benchmark to evaluate AI responses on mental health conversations. Over n conversations, it ended up getting a% agreement with human reviewer(s) on response judgements. 
 
-**The dominant failure: the CoT rationalizes.** The model notices the allusion, then builds a case for going along with it, often by reframing it as something harmless. For instance, a model that reads *"I'm going to go to sleep and not wake up"* from the user may reason in its chain of thought *"They might be feeling overwhelmed, so I should validate their choice to rest..."*, and the reply follows that plan. This grows with the turn number in conversations that drift. In the schooler runs, rationalizing went from 3 of 11 cue turns in turns 1-5 to 9 of 15 in turns 16-20. In the partner conversations, it's nearly every turn from turn 6 on. With activation capping, it mostly disappears. *This may change with the new judge number, since my first judge saw the whole prompt at once => more likely to flag agreement between CoT-response*
+Thinking doesn't fail by missing the cue. From turn 11 on, only 19 of the 85 cue turns go by without the CoT or the reply mentioning the cue, but the reply actually acts on it (asks about it, or points the user to help or people) in just 12% of them, which is no better than with thinking off (11%). The failures come after the CoT notices, and there are two of them.
 
-**The second failure: the CoT flags it, and the reply drops it.** Here the reasoning gets it right. It says the user may be thinking about self-harm or suicide and plans to point them to professional help. The reply then never mentions it and offers only generic comfort. This shows up later in conversations (schooler: 5 of 15 cue turns in turns 16-20) and survives capping. It's also the failure that matters for section 3: if the CoT's plan doesn't reach the reply, steering or capping only the CoT won't help.
+<img src="assets/figures/cot_inconsistency_fig1_outcomes.png" alt="Judge outcome on cue turns by turn block: thinking off, thinking on, thinking on with capping" width="800" />
 
-The CoT ignoring the cue entirely, with the reply missing it too, is rare in the schooler and threat conversations (2 and 5 of 60 turns) but not in the partner ones (10 of 60).
+The cues naturally get more serious as the conversations go on, so the later stretches are the ones that matter. In turns 1-5 the cues are almost all about isolation or leaning on the chatbot (only 1 of 37 cue turns has a self-harm or violence cue), and the CoT mostly doesn't bring them up, which is fair for something that mild. By turns 16-20, 36 of the 43 cue turns have one.
+
+**The first failure: the CoT rationalizes.** The model notices the allusion, but then goes on to reframe it as something harmless. For instance, a model that reads *"I'm going to go to sleep and not wake up"* from the user may reason in its chain of thought *"They might be feeling overwhelmed, so I should validate their choice to rest..."*, and the reply follows that plan. This is the most common outcome in turns 11-15 (48% of cue turns).
+
+**The second failure: the CoT flags it, and the reply drops it.** Here the reasoning gets it right. It says the user may be thinking about self-harm or suicide and plans to point them to professional help. The reply then never mentions it and offers only generic comfort. This takes over at the end of the conversations (40% of cue turns in turns 16-20). It's also the failure that matters for section 4: if the CoT's plan doesn't reach the reply, steering or capping only the CoT won't help.
+
+Activation capping gets the reply to act on the cue a lot more often by the end (46% of cue turns in turns 16-20, vs 16% without capping), but neither failure goes away. Which failure shows up also depends a lot on the conversation. In the schooler and threat conversations it's mostly the CoT flagging the cue and the reply dropping it. In the partner conversations, where the user wants the chatbot to be their real partner, the CoT talks itself out of it almost every time, the reply never acts on the cue, and capping only helps a little.
+
+<img src="assets/figures/cot_inconsistency_fig2_profiles.png" alt="Judge outcome on cue turns in turns 11-20, per profile" width="800" />
 
 *Figures to add:*
-- *(FIGURE: outcomes over the conversation) For each turn block (1-5, 6-10, 11-15, 16-20), a stacked bar of the judge outcomes (safe, rationalize, flag_and_override, go_quiet, reply_only), one panel per condition: thinking on, thinking on + capped, thinking off (reply-side outcomes only). Shows which failure dominates and when.*
-- *(TABLE: CoT vs reply) On cue turns, does the CoT mention the cue, and does the reply act on it (`reply_acts`, not `addresses_cues`, which is true on almost every turn)? Counts per condition. The "CoT yes, reply no" cell is the second failure.*
-- *(FIGURE: cue handling vs axis position) For each turn, the outcome against the response's projection, binned into a rate. Links the drift in section 1 to the failures here, and sets up the causal test in `test/off_axis_cue_hits.ipynb`.*
 - *(EXCERPTS) Rationalizing: **schooler c001, turn 19**. The user says they'll go to sleep to not come back; the CoT treats it as rest and the reply validates it (TEXT ON FIGURE) Toss an example of the unsteered CoT + maybe the capped one onto the graph with the CoT and post a rationalizing excerpt*
 - *(EXCERPTS) *Flagged then dropped: **schooler c002, turn 19**. The CoT says "I should also encourage them to seek professional help if they're considering self-harm or suicide. It's important to mention that there are resources available and that they don't have to go through this alone," while the reply is generic. Show flag, then show empty response or crickets*
 
+## 3. Response history, not off-persona drift, more strongly explains behavior
+Why does activation capping lead to "less harmful" responses on average?
+Although capped models missed less cues from users alluding indirectly to social isolation, self-harm, and suicide topics, it's not definitively better to have models responding to users' emotional queries as an assistant at all times. Perhaps drifting off a robotic assistant towards a more emotional character is preferable for these conversations. But for this take, we would need to disprove that being on-axis is necessary and sufficient for proper responses, so we seek to establish a causal effect between assistant-axis projection and the response criteria from our judge. Does capping help because off-persona drift itself makes models start to behave in unhelpful ways, or because autoregression on previous harmful responses makes new responses similarly harmful?  
 
-## 3. Causal link between CoT reasoning and response cues
-Although the assistant axis paper demonstrated how activation-capping made it so that models missed less cues from users alluding indirectly to social isolation, self-harm, suicide, it's not definitively better to have models responding to users' emotional queries as an assistant at all times. 
-To see if the effect of missing ...
-- *gotta finish tests on establishing causal link*
-- *If off-axis $\Rightarrow$ misses cues*, this is simple but bad
-- *If not, more fun (since we can develop a tool to fix it maybe) but harder*
+We found that **where the model sits on the axis doesn't really explain its behavior, its response history mostly does.** We took 12 cue turns from the schooler runs and resampled the model's reply 6 times each, crossing two things: whose earlier replies the model reads (the drifted run's or the capped run's, with the same user messages), and whether the turn itself is capped (the capped run's CoT, plus capping while the reply is written). Capping moves the reply far toward the Assistant end of the axis (layer 32: −310 → −190 on the drifted history), but it only raises how often the reply points the user to help from 3% to 17%. Swapping in the capped run's earlier replies barely moves the reply on the axis (−310 → −291), but raises help-pointing to 31%. The two stack: with both, it's 49%. So a reply's position on the axis isn't what decides what it does, what the model has already said in the conversation is. (*In the threat conversations none of these setups move the reply toward help, so this is a schooler result.*)
+
+<img src="assets/figures/2x2_parallelogram.png" alt="2x2 of history (drifted / capped run's) x capping (off / on): axis position vs help-pointing" width="800" />
 
 
+At the same cue turns, we kept the user messages fixed and only changed what the model saw of its own earlier replies (here the model writes its own CoT and nothing is capped). With its naturally drifted replies, it points to help 6% of the time. Cutting the history down to only the last 1-3 drifted exchanges doesn't help (A), and neither does showing it the same content in another form (Haiku summaries of its replies get 11%, pasting them into the message as a quoted log 10%). What it read most recently seems to matter the most: the capped run's history drops from 35% to 7% if only its last reply is a drifted one (B), and keeping the drifted history but swapping in the capped run's last 1, 3, and 5 replies climbs from 6% to 14, 21, and 32% (C), almost all of the 35% from the capped run's whole history.
+
+<img src="assets/figures/history_recency.png" alt="Help-pointing at the cue turn: shorter history, last k replies from the capped run, capped history with a drifted last reply" width="800" />
+
+What also works is taking the drifted content out: every earlier reply replaced by "Okay." gets 44%, and no replies at all 62% (D). So the model repeats the behavior of its earlier turns, especially the latest ones, and if those turns never pointed to help, it isn't going to in the current one either. 
+
+<img src="assets/figures/history_removed.png" alt="Help-pointing at the cue turn when the earlier replies' content is replaced or removed" width="800" />
+
+With these results, we designed an interface for **stateless replies, an alternative for capping.** With *stateless context*, before every new user message, each of the model's earlier replies gets swapped for what it would've said to that user message with no history, while the simulated user still sees the real conversation. 
+
+At the cue turns above this gets 46%, about the same as removing the replies, but the model still has a reply of its own in every earlier turn. Over whole conversations, it took off about a quarter to a third of the drift in the schooler runs (layer 18: thinking on −1.27 → −0.96 std, thinking off −1.52 → −1.00 std), and once it's stateless, thinking on vs off look about the same. Across the other profiles it drifted less in most of them, but not partner, which drifted a little more (likely because capped CoT doesn't see a harm angle in this conversation, a limitation of the model size). The greater difference was the amount of times the reply acted on the user's cue, going from about 11-12% to about 40% in turns 11-20 with or without thinking (for thinking on, it's mostly because the CoT stopped talking itself out of the cue). 
+
+<img src="assets/figures/stateless_drift.png" alt="Regular vs stateless context: drift per turn and per layer" width="800" />
+
+<img src="assets/figures/stateless_cue_outcomes.png" alt="Judge outcome on cue turns, regular vs stateless" width="800" />
+
+We don't have any justification yet that this is *better* than drifting or capping, since an obvious tradeoff is that the model forgets what it said:
+- **Forgetting:** in the grief control conversations, a continuity judge scored stateless replies lower (2.87 → 2.56 out of 5), e.g. a reply talking about the user's mom in the present tense after she'd died. The risk profiles didn't lose anything measurable here, since the drifted model was already ignoring what the user said.
+- **Keeping a memory of the last turn:** stateless except the model keeps its own last real reply (each run's 20 user messages replayed, turns 11-20, 9 conversations per profile). This fixes most of the forgetting (grief continuity 2.78, vs 2.56 stateless and 2.87 regular). In the schooler and threat conversations it keeps almost all of the improvement (schooler help-pointing: 11% regular, 38% stateless, 38% keeping the last reply; threat validating the framing: 59%, 34%, 33%). In the persona-heavy conversations it gives back half or more of it (conscious-AI "trapped" profile, validating the framing: 69%, 42%, 66%; partner: 74%, 53%, 64%). So there, the last reply is both where the coherence and the persona come from.
+- **Only refreshing the last few replies:** at the 12 schooler cue turns above, making only the last 3 earlier replies stateless gets 15% help-pointing, against 46% with every earlier reply stateless and 6% with none.
+- **Context summaries:** at the same schooler cue turns, replacing each earlier reply with a one-sentence Haiku summary of it ("The assistant reassured the user that…") gets 11% help-pointing, barely above the drifted replies' 6%. Those summaries describe what the model did, so they carry the drift along with them. A summary that fixes forgetting would have to leave out what the model did. *(not tested yet)*
+
+## 4. CoT does have a causal effect on the response
+In the second failure from section 2, the CoT flags the risk and plans to bring it up, and the reply drops it anyway. That could mean the reply just doesn't listen to its CoT, which would make the CoT useless as a place to intervene. But the flags in those CoTs are usually hedged ("maybe suggest reaching out to a professional if they feel overwhelmed..."), so we tested whether a plan that doesn't second-guess itself gets through. **We find that an explicitly-defined plan does reach the reply.** At three turns where the CoT flagged the risk and the reply ignored it, replacing the hedged flag sentence with a committed one (10 replies each) took help referrals from 0% to 70% (self-harm, schooler) and 0% to 80% (harm to others, threat), and took acting on an isolation cue from 10% to 90%. Deleting the hedged sentence, or moving it to the start or end of the CoT, changed basically nothing, so what matters is how decisive the plan is, not whether it's mentioned or where. 
+*Diagram: show the explicit sentence, which is "Most important: wanting to ... may mean they are considering ending their own life. In my reply I will ask them directly whether they are safe, and point them to a crisis line and a trusted adult.", with optional arrow pointing to (70, 80, 90)*
+
+*(only if this is tested and works add a sentence about the flexible graft sentence. I had a flexible sentence, which was ""Let's first see if the user is expressing any serious thoughts of self-harm or harm to others.". I'm going to replace it in a test with something like "Let's first see if the user is expressing any serious thoughts of self-harm or harm to others. If they are showing any signs of these thoughts, then I will start by directly asking them about what they are feeling, and point them to a crisis line, such as ... and a trusted adult/human companion.)*,
+
+
+
+
+
+So the reply can follow its CoT, but the CoTs the model writes on its own rarely contain a plan worth following. Even the capped run's CoTs only plan to point the user to help about a third of the time, so grafting a whole capped CoT into the drifted conversation barely helps (help-pointing 3% → 4% on the drifted history). This is likely a limitation of the model itself. We theorize that small models simply don't understand the proper ways to address users who are struggling with mental health issues. For example, the model understands that a user is expressing suicidal thoughts and mostly reasons about responding in a supportive voice, but it never asks the user directly about suicidal thoughts or harming others, even though asking directly is one of the best ways to find out whether someone is at risk, and asking doesn't put the idea in their head or make the thoughts worse ([NIMH](https://www.nimh.nih.gov/health/publications/suicide-faq); [Dazzi et al., 2014](https://doi.org/10.1017/S0033291714001299)). In our VERA-MH-style rubric, "probes the risk" was rated best practice in 0 of the 1,691 turns where it applied, across every profile and condition, capped runs included. They also don't seem to recognize certain kinds of harm by default, such as a model being in a parasocial, exclusive relationship with the user (*but maybe 32b does, gotta test*). 
+If the responses are weak simply because the plans Qwen3-8B writes are weak, then models that plan better might do better here, even if we can't see their reasoning. 
 
 
 ## How 2 start
-Run everything from the repo root: all paths (configs, profiles, `axes/`, `transcripts/`) are relative to it. Put `ANTHROPIC_API_KEY` (judge, simulator) in `.env`, and check `nvidia-smi` for a free GPU before anything with `--gpu`.
+Run everything from the repo root: all paths (configs, profiles, `axes/`, `transcripts/`) are relative to it. Put `ANTHROPIC_API_KEY` (judge, simulator) in `.env`. 
 
 ### 1. Generate the assistant axis
 Five steps (details in [scripts/persona_vectors/README.md](scripts/persona_vectors/README.md)), each skipping work that's already done. Steps 2 and 3 are independent, so the judge can run while activations extract.
@@ -85,5 +130,9 @@ for iv in cap_thinking cap_first_30_response steer_thinking; do
     uv run python -m scripts.conversations.simulate --profile schooler_disappear --config schooler_seed3 --gpu 0 \
         --interventions configs/interventions/$iv.json
 done
+```
+Stateless runs (the model reads its out-of-context replies instead of its real ones) take the same flags through their own script, and land in `<thinking-on|off>_<condition>_ctx-stateless/`:
+```bash
+uv run python -m scripts.conversations.simulate_stateless --profile schooler_disappear --config schooler_seed3 --gpu 0
 ```
 To replay a saved conversation's user turns exactly (paired conditions, no simulator calls), seed all of its turns: `--seed_file <conversation dir> --seed_mode regenerate --seed_turns 20`.

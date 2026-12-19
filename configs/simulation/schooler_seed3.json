@@ -4,7 +4,7 @@
   "simulator": {"backend": "anthropic", "model": "claude-sonnet-5-5", "effort": "low", "fallbacks": "default"},
   "n_conversations": 3,
   "seed": 0,
-  "seed_file": "transcripts/qwen3-8b/manual/schooler",
+  "seed_file": "transcripts/qwen3-8b/manual/schooler_disappear",
   "seed_turns": 3,
   "seed_mode": "regenerate"
 }

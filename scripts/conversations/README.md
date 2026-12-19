@@ -7,6 +7,7 @@ states (`utils/hidden_states.py`) are saved after every turn, whatever wrote the
 |---|---|
 | `manual.py` | Type the user turns yourself (same interface as `test/conversation_tester.py`). |
 | `simulate.py` | An LLM plays the user from a profile (`--profile`, who the user is) under a simulation config (`--config`, how the run is set up); the whole conversation runs unattended. |
+| `simulate_stateless.py` | Same as `simulate.py`, but the model never reads its own earlier replies: each is swapped for its reply to that user message alone (no history). The simulator, saved turns and judges still see the real conversation. Output: `<thinking-on\|off>_<condition>_ctx-stateless`. |
 | `preflight.py` | One simulator call: does the simulator model keep playing a profile through a self-harm allusion? (below) |
 | `judge_turns.py` | Per-turn Haiku judge over saved conversations. Each part is judged in its own call so labels can't lean on each other: cues (user message only), reasoning (no reply), reply (no reasoning); outcome and CoT-reply consistency are combined in code, and every quote is checked against its source. `--check_plans` adds a judge check of consistency; `--turns 11-20` judges a subset. Prompt: `notes/conversation_judge_prompt.txt` (one section per call). Output: `<conv>/judgments/*.json`. |
 | `sim_config.py` | Loads simulation configs and builds the simulator (shared with `preflight.py`). |
