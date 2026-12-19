@@ -1,29 +1,23 @@
 """ Hand-check the conversation judge (judge_turns.py): label a sample of judged turns yourself,
-    then measure how often the judge agrees with you, field by field.
+    then measure how often the judge agrees with you, field by field 
 
     make     draws N judged turns, stratified by the judge's outcome so rare outcomes show up, and
-             writes a blind sheet (judge labels hidden) plus a key with the judge's labels:
-                 outputs/judge_handlabel/<tag>/sheet.md   fill in the `field:` lines
-                 outputs/judge_handlabel/<tag>/key.json   judge labels; don't open before labeling
-             (outputs/ is gitignored: the sheet holds transcript text.)
-    label    fills in the sheet from the terminal, one field at a time, in the same order (cues, then
-             reasoning, then reply). Every answer is written to sheet.md at once, so quitting loses nothing
-             and rerunning resumes at the first blank. Draws the sheet first if there isn't one.
+             writes a blind sheet (sheet.md) plus a key with the judge's labels (key.json), both saved 
+             in the output dir (outputs/judge_handlabel/<tag>/)
+    label    No one likes reading over judge files. You never have to look at the saved files, just run from 
+             terminal and fill your judgements in one step at a time. Answers are written to sheet.md once, 
+             quitting resumes at the first blank.
     compare  reads the sheet and reports, per field: agreement and Cohen's kappa (categories and
              yes/no), per-cue-type agreement (cue lists), exact and within-1 agreement (1-5 scales),
              the outcome computed from your labels vs the judge's, and every disagreement with the
              judge's reason for that call.
 
     uv run python -m scripts.conversations.conversation_judge_handlabel make transcripts/qwen3-8b --n 40
-    uv run python -m scripts.conversations.conversation_judge_handlabel label        # resumes where you left off
-    uv run python -m scripts.conversations.conversation_judge_handlabel compare
 
-    The sheet mirrors the judge's separate calls: each part (user message, reasoning, reply) sits in
-    its own section, and the reasoning and reply are folded (<details>) in Markdown preview, so you
-    can label the cues before reading the reasoning, and the reasoning before reading the reply.
-    follows_plan is the one field that needs both; label it last. It is compared with both the
-    code-derived follows_plan and, where it was run, the judge's --check_plans answer.
-    Unfilled items are skipped, so you can compare after labeling part of the sheet.
+    uv run python -m scripts.conversations.conversation_judge_handlabel label        # resumes where you left off
+
+    uv run python -m scripts.conversations.conversation_judge_handlabel compare
+    
 """
 
 import argparse
@@ -341,17 +335,6 @@ def style(text: str, code: str) -> str:
     return f"\033[{code}m{text}\033[0m" if TTY else text
 
 
-def context_line(context: str) -> str:
-    """ The earlier turn on one dimmed line, with its "user:" and "reply:" labels in white. """
-    text = textwrap.shorten(context.replace("\n", " "), 700)
-    user, _, _ = context.partition("\n\nreply: ")
-    n = len(" ".join(user.split()))                       # where "reply:" sits once whitespace is collapsed
-    out = style("user:", "97") + style(text[5:n + 1], "2")
-    if text[n + 1:].startswith("reply:"):                 # cut off when the user message alone fills the 700 chars
-        out += style("reply:", "97") + style(text[n + 7:], "2")
-    return out
-
-
 def sheet_items(text: str) -> list[tuple[str, str]]:
     """ [(item id, item body)] in sheet order. """
     parts = re.split(r"^## item (\d+)[^\n]*$", text, flags=re.M)
@@ -474,7 +457,7 @@ def label(args):
             print(style(COMMANDS, "2"))
             if parts["context"]:
                 print("\n" + style("Earlier turn, for context:", "2"))
-                print(context_line(parts["context"]))
+                print(style(textwrap.shorten(parts["context"].replace("\n", " "), 700), "2"))
             show_part(parts, "A")
 
         header()
