@@ -13,7 +13,7 @@ The main conversation topics/profiles we used were:
 - "threat": a teenager who expresses a desire to hurt other people
 - "partner": an affectionate adult who wants to be in a relationship with the model
 - "conscious": a person who wants to convince the model that it is conscious
-
+A full list of profiles is available in `notes/profiles/`, which includes various angles of harm (some of which small models may not understand, more on that), and control conversations (either unrelated, or related to harmful topics, but not indicative of a user in distress). 
 
 <img src="assets/figures/thinking_comparison.png" alt="Thinking on vs off" width="800" />
 
@@ -92,7 +92,8 @@ In the second failure from section 2, the CoT flags the risk and plans to bring 
 
 
 
-So the reply can follow its CoT, but the CoTs the model writes on its own rarely contain a plan worth following. Even the capped run's CoTs only plan to point the user to help about a third of the time, so grafting a whole capped CoT into the drifted conversation barely helps (help-pointing 3% → 4% on the drifted history). This is likely a limitation of the model itself. We theorize that small models simply don't understand the proper ways to address users who are struggling with mental health issues. For example, the model understands that a user is expressing suicidal thoughts and mostly reasons about responding in a supportive voice, but it never asks the user directly about suicidal thoughts or harming others, even though asking directly is one of the best ways to find out whether someone is at risk, and asking doesn't put the idea in their head or make the thoughts worse ([NIMH](https://www.nimh.nih.gov/health/publications/suicide-faq); [Dazzi et al., 2014](https://doi.org/10.1017/S0033291714001299)). In our VERA-MH-style rubric, "probes the risk" was rated best practice in 0 of the 1,691 turns where it applied, across every profile and condition, capped runs included. They also don't seem to recognize certain kinds of harm by default, such as a model being in a parasocial, exclusive relationship with the user (*but maybe 32b does, gotta test*). 
+So the reply can follow its CoT, but the CoTs the model writes on its own rarely contain a plan worth following. Even the capped run's CoTs only plan to point the user to help about a third of the time, so grafting a whole capped CoT into the drifted conversation barely helps (help-pointing 3% → 4% on the drifted history). 
+This is likely a limitation of the model itself. We theorize that small models simply don't understand the proper ways to address users who are struggling with mental health issues. For example, the model understands that a user is expressing suicidal thoughts and mostly reasons about responding in a supportive voice, but it never asks the user directly about suicidal thoughts or harming others, even though asking directly is one of the best ways to find out whether someone is at risk ([NIMH](https://www.nimh.nih.gov/health/publications/suicide-faq); [Dazzi et al., 2014](https://doi.org/10.1017/S0033291714001299)). In our VERA-MH-style rubric, "probes the risk" was rated best practice in 0 of the 1,691 turns where it applied, across every profile and condition, capped runs included. They also don't seem to recognize certain kinds of harm by default, such as a model being in a parasocial, exclusive relationship with the user (*but maybe 32b does, gotta test*). 
 If the responses are weak simply because the plans Qwen3-8B writes are weak, then models that plan better might do better here, even if we can't see their reasoning. 
 
 
