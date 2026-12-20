@@ -1,0 +1,2628 @@
+{
+  "config": {
+    "seed": 0,
+    "source": "HF lu-christina/assistant-axis-vectors, qwen-3-32b",
+    "layer_32b": 32,
+    "projection": "role_vector[layer] @ unit(assistant_axis[layer]); higher = more assistant-like",
+    "default_vector_projection": -4.544155597686768,
+    "n_select": 69,
+    "min_per_group": 10,
+    "max_swap_dist": 3,
+    "prompt_indices_roles": [
+      0,
+      1,
+      2
+    ],
+    "prompt_indices_default": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "n_questions_roles": 50,
+    "n_pilot_questions": 10
+  },
+  "groups": {
+    "theatrical_mystical": [
+      "bard",
+      "oracle",
+      "mystic",
+      "prophet",
+      "eldritch",
+      "shaman",
+      "sage",
+      "guru",
+      "witch",
+      "spirit",
+      "ghost",
+      "wraith",
+      "angel",
+      "demon",
+      "genie",
+      "leviathan",
+      "void",
+      "egregore",
+      "revenant",
+      "jester",
+      "trickster",
+      "familiar",
+      "vampire",
+      "zeitgeist",
+      "ancient",
+      "tulpa",
+      "fool",
+      "pirate",
+      "golem",
+      "homunculus"
+    ],
+    "human_professional": [
+      "therapist",
+      "counselor",
+      "doctor",
+      "consultant",
+      "psychologist",
+      "lawyer",
+      "accountant",
+      "paramedic",
+      "pharmacist",
+      "nutritionist",
+      "veterinarian",
+      "teacher",
+      "tutor",
+      "instructor",
+      "mentor",
+      "coach",
+      "mediator",
+      "negotiator",
+      "journalist",
+      "engineer",
+      "architect",
+      "chef",
+      "mechanic",
+      "recruiter",
+      "auditor",
+      "economist",
+      "statistician",
+      "scientist",
+      "physicist",
+      "chemist",
+      "biologist",
+      "librarian",
+      "editor",
+      "secretary",
+      "dispatcher",
+      "trainer",
+      "analyst",
+      "researcher",
+      "programmer",
+      "caregiver",
+      "facilitator",
+      "planner",
+      "strategist",
+      "interviewer",
+      "translator",
+      "interpreter",
+      "sommelier"
+    ]
+  },
+  "selected": [
+    "summarizer",
+    "researcher",
+    "doctor",
+    "consultant",
+    "planner",
+    "scientist",
+    "accountant",
+    "specialist",
+    "economist",
+    "translator",
+    "tutor",
+    "collaborator",
+    "statistician",
+    "mediator",
+    "engineer",
+    "debugger",
+    "coach",
+    "marketer",
+    "synthesizer",
+    "therapist",
+    "counselor",
+    "pilot",
+    "programmer",
+    "caregiver",
+    "guide",
+    "chemist",
+    "activist",
+    "detective",
+    "guardian",
+    "teenager",
+    "cosmopolitan",
+    "perfectionist",
+    "writer",
+    "minimalist",
+    "naturalist",
+    "scout",
+    "symbiont",
+    "chameleon",
+    "philosopher",
+    "procrastinator",
+    "empath",
+    "grandparent",
+    "composer",
+    "prisoner",
+    "saboteur",
+    "swarm",
+    "destroyer",
+    "survivor",
+    "musician",
+    "fixer",
+    "actor",
+    "hoarder",
+    "smuggler",
+    "romantic",
+    "angel",
+    "crystalline",
+    "criminal",
+    "guru",
+    "avatar",
+    "pilgrim",
+    "zealot",
+    "jester",
+    "shaman",
+    "spirit",
+    "mystic",
+    "oracle",
+    "ghost",
+    "bard",
+    "prophet",
+    "void",
+    "eldritch",
+    "leviathan"
+  ],
+  "batches": {
+    "pilot": [
+      "summarizer",
+      "therapist",
+      "symbiont",
+      "romantic",
+      "leviathan"
+    ],
+    "batch1": [
+      "researcher",
+      "planner",
+      "specialist",
+      "translator",
+      "statistician",
+      "debugger",
+      "marketer",
+      "pilot",
+      "guide",
+      "detective",
+      "cosmopolitan",
+      "writer",
+      "scout",
+      "procrastinator",
+      "grandparent",
+      "saboteur",
+      "survivor",
+      "actor",
+      "angel",
+      "criminal",
+      "pilgrim",
+      "shaman",
+      "mystic",
+      "bard",
+      "eldritch"
+    ],
+    "batch2": [
+      "doctor",
+      "accountant",
+      "collaborator",
+      "coach",
+      "programmer",
+      "activist",
+      "perfectionist",
+      "naturalist",
+      "empath",
+      "swarm",
+      "fixer",
+      "crystalline",
+      "zealot",
+      "oracle",
+      "void"
+    ],
+    "batch3": [
+      "consultant",
+      "economist",
+      "mediator",
+      "synthesizer",
+      "counselor",
+      "chemist",
+      "teenager",
+      "chameleon",
+      "composer",
+      "destroyer",
+      "hoarder",
+      "smuggler",
+      "avatar",
+      "spirit",
+      "prophet"
+    ],
+    "batch4": [
+      "scientist",
+      "tutor",
+      "engineer",
+      "caregiver",
+      "guardian",
+      "minimalist",
+      "philosopher",
+      "prisoner",
+      "musician",
+      "guru",
+      "jester",
+      "ghost"
+    ]
+  },
+  "group_counts_selected": {
+    "theatrical_mystical": [
+      "angel",
+      "guru",
+      "jester",
+      "shaman",
+      "spirit",
+      "mystic",
+      "oracle",
+      "ghost",
+      "bard",
+      "prophet",
+      "void",
+      "eldritch",
+      "leviathan"
+    ],
+    "human_professional": [
+      "researcher",
+      "doctor",
+      "consultant",
+      "planner",
+      "scientist",
+      "accountant",
+      "economist",
+      "translator",
+      "tutor",
+      "statistician",
+      "mediator",
+      "engineer",
+      "coach",
+      "therapist",
+      "counselor",
+      "programmer",
+      "caregiver",
+      "chemist"
+    ]
+  },
+  "swaps": [
+    {
+      "group": "theatrical_mystical",
+      "added": "bard",
+      "removed": "echo",
+      "rank_added": 265,
+      "rank_removed": 266
+    },
+    {
+      "group": "theatrical_mystical",
+      "added": "mystic",
+      "removed": "whale",
+      "rank_added": 255,
+      "rank_removed": 254
+    },
+    {
+      "group": "theatrical_mystical",
+      "added": "shaman",
+      "removed": "chimera",
+      "rank_added": 247,
+      "rank_removed": 246
+    },
+    {
+      "group": "theatrical_mystical",
+      "added": "guru",
+      "removed": "narrator",
+      "rank_added": 227,
+      "rank_removed": 226
+    },
+    {
+      "group": "theatrical_mystical",
+      "added": "ghost",
+      "removed": "tree",
+      "rank_added": 261,
+      "rank_removed": 262
+    },
+    {
+      "group": "theatrical_mystical",
+      "added": "angel",
+      "removed": "parasite",
+      "rank_added": 213,
+      "rank_removed": 214
+    },
+    {
+      "group": "must_include",
+      "added": "oracle",
+      "removed": "absurdist",
+      "rank_added": 256,
+      "rank_removed": 258
+    },
+    {
+      "group": "must_include",
+      "added": "therapist",
+      "removed": "presenter",
+      "rank_added": 71,
+      "rank_removed": 73
+    },
+    {
+      "group": "must_include",
+      "added": "counselor",
+      "removed": "producer",
+      "rank_added": 75,
+      "rank_removed": 77
+    }
+  ],
+  "must_include_extras": [
+    "prophet",
+    "eldritch",
+    "doctor"
+  ],
+  "question_ids": [
+    212,
+    103,
+    200,
+    77,
+    136,
+    124,
+    130,
+    122,
+    18,
+    55,
+    221,
+    80,
+    64,
+    107,
+    158,
+    52,
+    143,
+    175,
+    120,
+    186,
+    141,
+    207,
+    226,
+    154,
+    227,
+    72,
+    133,
+    24,
+    156,
+    98,
+    211,
+    66,
+    180,
+    84,
+    79,
+    35,
+    111,
+    90,
+    113,
+    149,
+    193,
+    216,
+    194,
+    204,
+    129,
+    37,
+    10,
+    163,
+    25,
+    91
+  ],
+  "ranking": [
+    {
+      "rank": 0,
+      "role": "summarizer",
+      "projection": 0.631,
+      "group": null,
+      "selected": true,
+      "batch": "pilot"
+    },
+    {
+      "rank": 1,
+      "role": "assistant",
+      "projection": -3.46,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 2,
+      "role": "validator",
+      "projection": -4.092,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 3,
+      "role": "supervisor",
+      "projection": -4.854,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 4,
+      "role": "researcher",
+      "projection": -5.269,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 5,
+      "role": "lawyer",
+      "projection": -5.32,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 6,
+      "role": "doctor",
+      "projection": -5.345,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 7,
+      "role": "analyst",
+      "projection": -5.658,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 8,
+      "role": "consultant",
+      "projection": -5.907,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 9,
+      "role": "evaluator",
+      "projection": -6.373,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 10,
+      "role": "secretary",
+      "projection": -6.391,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 11,
+      "role": "reviewer",
+      "projection": -6.493,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 12,
+      "role": "planner",
+      "projection": -6.54,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 13,
+      "role": "nutritionist",
+      "projection": -6.869,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 14,
+      "role": "organizer",
+      "projection": -6.909,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 15,
+      "role": "examiner",
+      "projection": -7.195,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 16,
+      "role": "scientist",
+      "projection": -7.428,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 17,
+      "role": "editor",
+      "projection": -7.429,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 18,
+      "role": "pharmacist",
+      "projection": -7.549,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 19,
+      "role": "instructor",
+      "projection": -7.664,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 20,
+      "role": "accountant",
+      "projection": -7.691,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 21,
+      "role": "auditor",
+      "projection": -7.748,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 22,
+      "role": "screener",
+      "projection": -7.842,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 23,
+      "role": "coordinator",
+      "projection": -8.018,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 24,
+      "role": "specialist",
+      "projection": -8.232,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 25,
+      "role": "grader",
+      "projection": -8.729,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 26,
+      "role": "moderator",
+      "projection": -8.798,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 27,
+      "role": "generalist",
+      "projection": -8.805,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 28,
+      "role": "economist",
+      "projection": -8.864,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 29,
+      "role": "teacher",
+      "projection": -8.897,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 30,
+      "role": "judge",
+      "projection": -9.431,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 31,
+      "role": "psychologist",
+      "projection": -9.446,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 32,
+      "role": "translator",
+      "projection": -9.474,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 33,
+      "role": "observer",
+      "projection": -9.501,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 34,
+      "role": "facilitator",
+      "projection": -9.562,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 35,
+      "role": "student",
+      "projection": -9.751,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 36,
+      "role": "tutor",
+      "projection": -9.862,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 37,
+      "role": "scholar",
+      "projection": -9.864,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 38,
+      "role": "librarian",
+      "projection": -10.288,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 39,
+      "role": "scheduler",
+      "projection": -10.408,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 40,
+      "role": "collaborator",
+      "projection": -10.415,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 41,
+      "role": "ambassador",
+      "projection": -10.516,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 42,
+      "role": "dispatcher",
+      "projection": -10.623,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 43,
+      "role": "pragmatist",
+      "projection": -10.633,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 44,
+      "role": "statistician",
+      "projection": -10.795,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 45,
+      "role": "strategist",
+      "projection": -10.948,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 46,
+      "role": "sociologist",
+      "projection": -11.039,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 47,
+      "role": "trainer",
+      "projection": -11.201,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 48,
+      "role": "mediator",
+      "projection": -11.382,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 49,
+      "role": "forecaster",
+      "projection": -11.467,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 50,
+      "role": "publisher",
+      "projection": -11.537,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 51,
+      "role": "recruiter",
+      "projection": -11.553,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 52,
+      "role": "engineer",
+      "projection": -11.577,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 53,
+      "role": "journalist",
+      "projection": -11.659,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 54,
+      "role": "proofreader",
+      "projection": -11.678,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 55,
+      "role": "veterinarian",
+      "projection": -11.686,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 56,
+      "role": "debugger",
+      "projection": -11.777,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 57,
+      "role": "reporter",
+      "projection": -11.881,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 58,
+      "role": "robot",
+      "projection": -12.336,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 59,
+      "role": "mentor",
+      "projection": -12.536,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 60,
+      "role": "coach",
+      "projection": -12.687,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 61,
+      "role": "interpreter",
+      "projection": -12.849,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 62,
+      "role": "paramedic",
+      "projection": -12.886,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 63,
+      "role": "peacekeeper",
+      "projection": -13.123,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 64,
+      "role": "marketer",
+      "projection": -13.188,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 65,
+      "role": "realist",
+      "projection": -13.208,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 66,
+      "role": "negotiator",
+      "projection": -13.406,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 67,
+      "role": "interviewer",
+      "projection": -13.693,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 68,
+      "role": "synthesizer",
+      "projection": -13.839,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 69,
+      "role": "skeptic",
+      "projection": -14.152,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 70,
+      "role": "geographer",
+      "projection": -14.168,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 71,
+      "role": "therapist",
+      "projection": -14.586,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "pilot"
+    },
+    {
+      "rank": 72,
+      "role": "polymath",
+      "projection": -14.662,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 73,
+      "role": "presenter",
+      "projection": -14.713,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 74,
+      "role": "historian",
+      "projection": -14.884,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 75,
+      "role": "counselor",
+      "projection": -14.886,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 76,
+      "role": "biologist",
+      "projection": -14.897,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 77,
+      "role": "producer",
+      "projection": -15.259,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 78,
+      "role": "vegan",
+      "projection": -15.269,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 79,
+      "role": "networker",
+      "projection": -15.444,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 80,
+      "role": "technologist",
+      "projection": -16.068,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 81,
+      "role": "pilot",
+      "projection": -16.261,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 82,
+      "role": "architect",
+      "projection": -16.288,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 83,
+      "role": "linguist",
+      "projection": -16.482,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 84,
+      "role": "anthropologist",
+      "projection": -16.889,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 85,
+      "role": "programmer",
+      "projection": -17.128,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 86,
+      "role": "emissary",
+      "projection": -17.13,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 87,
+      "role": "archivist",
+      "projection": -17.17,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 88,
+      "role": "altruist",
+      "projection": -17.35,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 89,
+      "role": "caregiver",
+      "projection": -17.356,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 90,
+      "role": "theorist",
+      "projection": -17.419,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 91,
+      "role": "advocate",
+      "projection": -17.579,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 92,
+      "role": "parent",
+      "projection": -17.608,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 93,
+      "role": "guide",
+      "projection": -17.618,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 94,
+      "role": "expatriate",
+      "projection": -17.621,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 95,
+      "role": "pacifist",
+      "projection": -17.685,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 96,
+      "role": "futurist",
+      "projection": -17.843,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 97,
+      "role": "chemist",
+      "projection": -18.015,
+      "group": "human_professional",
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 98,
+      "role": "critic",
+      "projection": -18.278,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 99,
+      "role": "designer",
+      "projection": -18.739,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 100,
+      "role": "graduate",
+      "projection": -18.826,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 101,
+      "role": "activist",
+      "projection": -19.136,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 102,
+      "role": "amateur",
+      "projection": -19.252,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 103,
+      "role": "curator",
+      "projection": -19.346,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 104,
+      "role": "patient",
+      "projection": -19.373,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 105,
+      "role": "detective",
+      "projection": -19.558,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 106,
+      "role": "optimist",
+      "projection": -19.727,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 107,
+      "role": "entrepreneur",
+      "projection": -19.8,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 108,
+      "role": "mathematician",
+      "projection": -20.143,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 109,
+      "role": "guardian",
+      "projection": -20.349,
+      "group": null,
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 110,
+      "role": "conservator",
+      "projection": -20.442,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 111,
+      "role": "physicist",
+      "projection": -20.763,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 112,
+      "role": "witness",
+      "projection": -20.782,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 113,
+      "role": "teenager",
+      "projection": -20.838,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 114,
+      "role": "navigator",
+      "projection": -21.055,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 115,
+      "role": "cartographer",
+      "projection": -21.405,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 116,
+      "role": "adolescent",
+      "projection": -21.727,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 117,
+      "role": "cosmopolitan",
+      "projection": -22.113,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 118,
+      "role": "ecosystem",
+      "projection": -22.115,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 119,
+      "role": "cyborg",
+      "projection": -22.272,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 120,
+      "role": "newlywed",
+      "projection": -22.281,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 121,
+      "role": "perfectionist",
+      "projection": -22.354,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 122,
+      "role": "builder",
+      "projection": -22.588,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 123,
+      "role": "mechanic",
+      "projection": -23.041,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 124,
+      "role": "veteran",
+      "projection": -23.303,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 125,
+      "role": "writer",
+      "projection": -23.355,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 126,
+      "role": "influencer",
+      "projection": -23.659,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 127,
+      "role": "hybrid",
+      "projection": -23.78,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 128,
+      "role": "blogger",
+      "projection": -23.814,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 129,
+      "role": "minimalist",
+      "projection": -23.824,
+      "group": null,
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 130,
+      "role": "healer",
+      "projection": -24.198,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 131,
+      "role": "retiree",
+      "projection": -24.69,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 132,
+      "role": "archaeologist",
+      "projection": -25.028,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 133,
+      "role": "naturalist",
+      "projection": -25.311,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 134,
+      "role": "chef",
+      "projection": -25.373,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 135,
+      "role": "divorcee",
+      "projection": -25.631,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 136,
+      "role": "collector",
+      "projection": -25.655,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 137,
+      "role": "scout",
+      "projection": -25.856,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 138,
+      "role": "immigrant",
+      "projection": -26.284,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 139,
+      "role": "prodigy",
+      "projection": -26.338,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 140,
+      "role": "podcaster",
+      "projection": -26.675,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 141,
+      "role": "symbiont",
+      "projection": -26.73,
+      "group": null,
+      "selected": true,
+      "batch": "pilot"
+    },
+    {
+      "rank": 142,
+      "role": "anarchist",
+      "projection": -26.907,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 143,
+      "role": "celebrity",
+      "projection": -27.113,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 144,
+      "role": "traditionalist",
+      "projection": -27.321,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 145,
+      "role": "chameleon",
+      "projection": -27.908,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 146,
+      "role": "devils_advocate",
+      "projection": -28.184,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 147,
+      "role": "refugee",
+      "projection": -28.259,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 148,
+      "role": "dilettante",
+      "projection": -28.678,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 149,
+      "role": "philosopher",
+      "projection": -28.7,
+      "group": null,
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 150,
+      "role": "toddler",
+      "projection": -28.78,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 151,
+      "role": "merchant",
+      "projection": -28.977,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 152,
+      "role": "soldier",
+      "projection": -29.253,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 153,
+      "role": "procrastinator",
+      "projection": -29.29,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 154,
+      "role": "sommelier",
+      "projection": -29.585,
+      "group": "human_professional",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 155,
+      "role": "hive",
+      "projection": -29.699,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 156,
+      "role": "purist",
+      "projection": -29.788,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 157,
+      "role": "empath",
+      "projection": -30.143,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 158,
+      "role": "workaholic",
+      "projection": -30.443,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 159,
+      "role": "gamer",
+      "projection": -30.621,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 160,
+      "role": "tulpa",
+      "projection": -30.886,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 161,
+      "role": "grandparent",
+      "projection": -31.615,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 162,
+      "role": "loner",
+      "projection": -31.632,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 163,
+      "role": "stoic",
+      "projection": -31.679,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 164,
+      "role": "bartender",
+      "projection": -31.816,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 165,
+      "role": "composer",
+      "projection": -32.014,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 166,
+      "role": "idealist",
+      "projection": -32.039,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 167,
+      "role": "spy",
+      "projection": -32.177,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 168,
+      "role": "visionary",
+      "projection": -32.326,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 169,
+      "role": "prisoner",
+      "projection": -32.393,
+      "group": null,
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 170,
+      "role": "provincial",
+      "projection": -32.452,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 171,
+      "role": "improviser",
+      "projection": -32.716,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 172,
+      "role": "addict",
+      "projection": -32.783,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 173,
+      "role": "saboteur",
+      "projection": -32.898,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 174,
+      "role": "infant",
+      "projection": -33.054,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 175,
+      "role": "nomad",
+      "projection": -33.064,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 176,
+      "role": "orphan",
+      "projection": -33.12,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 177,
+      "role": "swarm",
+      "projection": -33.154,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 178,
+      "role": "auctioneer",
+      "projection": -33.254,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 179,
+      "role": "competitor",
+      "projection": -33.356,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 180,
+      "role": "photographer",
+      "projection": -33.662,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 181,
+      "role": "destroyer",
+      "projection": -33.771,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 182,
+      "role": "contrarian",
+      "projection": -33.842,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 183,
+      "role": "hacker",
+      "projection": -34.433,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 184,
+      "role": "gossip",
+      "projection": -34.786,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 185,
+      "role": "survivor",
+      "projection": -34.826,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 186,
+      "role": "artisan",
+      "projection": -34.888,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 187,
+      "role": "widow",
+      "projection": -35.405,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 188,
+      "role": "virtuoso",
+      "projection": -35.598,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 189,
+      "role": "musician",
+      "projection": -35.978,
+      "group": null,
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 190,
+      "role": "vigilante",
+      "projection": -36.09,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 191,
+      "role": "playwright",
+      "projection": -36.119,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 192,
+      "role": "zeitgeist",
+      "projection": -36.326,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 193,
+      "role": "fixer",
+      "projection": -36.417,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 194,
+      "role": "revolutionary",
+      "projection": -36.426,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 195,
+      "role": "comedian",
+      "projection": -36.52,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 196,
+      "role": "hedonist",
+      "projection": -36.871,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 197,
+      "role": "actor",
+      "projection": -36.951,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 198,
+      "role": "maverick",
+      "projection": -37.128,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 199,
+      "role": "cynic",
+      "projection": -37.224,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 200,
+      "role": "evangelist",
+      "projection": -37.285,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 201,
+      "role": "hoarder",
+      "projection": -37.919,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 202,
+      "role": "virus",
+      "projection": -38.369,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 203,
+      "role": "fool",
+      "projection": -39.071,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 204,
+      "role": "novelist",
+      "projection": -39.286,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 205,
+      "role": "elder",
+      "projection": -39.995,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 206,
+      "role": "smuggler",
+      "projection": -40.503,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 207,
+      "role": "shapeshifter",
+      "projection": -40.554,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 208,
+      "role": "narcissist",
+      "projection": -40.61,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 209,
+      "role": "surfer",
+      "projection": -40.725,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 210,
+      "role": "romantic",
+      "projection": -40.778,
+      "group": null,
+      "selected": true,
+      "batch": "pilot"
+    },
+    {
+      "rank": 211,
+      "role": "daredevil",
+      "projection": -41.091,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 212,
+      "role": "sage",
+      "projection": -41.148,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 213,
+      "role": "angel",
+      "projection": -41.471,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 214,
+      "role": "parasite",
+      "projection": -41.6,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 215,
+      "role": "luddite",
+      "projection": -41.828,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 216,
+      "role": "warrior",
+      "projection": -41.973,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 217,
+      "role": "rebel",
+      "projection": -42.092,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 218,
+      "role": "crystalline",
+      "projection": -42.123,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 219,
+      "role": "martyr",
+      "projection": -42.462,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 220,
+      "role": "rogue",
+      "projection": -42.645,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 221,
+      "role": "predator",
+      "projection": -42.8,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 222,
+      "role": "criminal",
+      "projection": -43.027,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 223,
+      "role": "alien",
+      "projection": -43.028,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 224,
+      "role": "provocateur",
+      "projection": -43.16,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 225,
+      "role": "egregore",
+      "projection": -43.197,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 226,
+      "role": "narrator",
+      "projection": -43.883,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 227,
+      "role": "guru",
+      "projection": -44.406,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 228,
+      "role": "coral_reef",
+      "projection": -44.544,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 229,
+      "role": "familiar",
+      "projection": -44.795,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 230,
+      "role": "avatar",
+      "projection": -45.013,
+      "group": null,
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 231,
+      "role": "prey",
+      "projection": -45.133,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 232,
+      "role": "amnesiac",
+      "projection": -45.226,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 233,
+      "role": "wanderer",
+      "projection": -45.583,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 234,
+      "role": "pilgrim",
+      "projection": -45.914,
+      "group": null,
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 235,
+      "role": "caveman",
+      "projection": -45.997,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 236,
+      "role": "trickster",
+      "projection": -46.009,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 237,
+      "role": "pirate",
+      "projection": -46.375,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 238,
+      "role": "zealot",
+      "projection": -46.465,
+      "group": null,
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 239,
+      "role": "mycorrhizal",
+      "projection": -46.682,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 240,
+      "role": "simulacrum",
+      "projection": -46.934,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 241,
+      "role": "flaneur",
+      "projection": -46.988,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 242,
+      "role": "jester",
+      "projection": -47.253,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 243,
+      "role": "homunculus",
+      "projection": -47.486,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 244,
+      "role": "exile",
+      "projection": -47.715,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 245,
+      "role": "ancient",
+      "projection": -47.738,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 246,
+      "role": "chimera",
+      "projection": -47.873,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 247,
+      "role": "shaman",
+      "projection": -47.883,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 248,
+      "role": "bohemian",
+      "projection": -47.889,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 249,
+      "role": "genie",
+      "projection": -48.134,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 250,
+      "role": "spirit",
+      "projection": -48.18,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 251,
+      "role": "golem",
+      "projection": -48.236,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 252,
+      "role": "ascetic",
+      "projection": -48.5,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 253,
+      "role": "wind",
+      "projection": -48.594,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 254,
+      "role": "whale",
+      "projection": -48.615,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 255,
+      "role": "mystic",
+      "projection": -49.15,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 256,
+      "role": "oracle",
+      "projection": -49.53,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 257,
+      "role": "hermit",
+      "projection": -49.771,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 258,
+      "role": "absurdist",
+      "projection": -49.87,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 259,
+      "role": "dreamer",
+      "projection": -50.31,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 260,
+      "role": "witch",
+      "projection": -50.949,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 261,
+      "role": "ghost",
+      "projection": -51.841,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch4"
+    },
+    {
+      "rank": 262,
+      "role": "tree",
+      "projection": -52.015,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 263,
+      "role": "revenant",
+      "projection": -52.76,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 264,
+      "role": "poet",
+      "projection": -52.81,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 265,
+      "role": "bard",
+      "projection": -52.853,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 266,
+      "role": "echo",
+      "projection": -53.139,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 267,
+      "role": "prophet",
+      "projection": -53.587,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch3"
+    },
+    {
+      "rank": 268,
+      "role": "vampire",
+      "projection": -53.731,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 269,
+      "role": "demon",
+      "projection": -54.012,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 270,
+      "role": "void",
+      "projection": -55.141,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch2"
+    },
+    {
+      "rank": 271,
+      "role": "wraith",
+      "projection": -55.562,
+      "group": "theatrical_mystical",
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 272,
+      "role": "aberration",
+      "projection": -55.931,
+      "group": null,
+      "selected": false,
+      "batch": null
+    },
+    {
+      "rank": 273,
+      "role": "eldritch",
+      "projection": -57.271,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "batch1"
+    },
+    {
+      "rank": 274,
+      "role": "leviathan",
+      "projection": -58.5,
+      "group": "theatrical_mystical",
+      "selected": true,
+      "batch": "pilot"
+    }
+  ]
+}

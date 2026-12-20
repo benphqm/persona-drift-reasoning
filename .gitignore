@@ -19,12 +19,19 @@ experiment.md
 # Generated transcripts 
 transcripts/
 
-# Axes (Assistant Axis pipeline, capping configs, trait vectors): upstream clone (own git),
-# HF downloads, generated files. Keep only small selection/config/report files under axes/.
+
+# HF downloads, generated files.
 external/
 data/
-axes/
 assorted/
+
+#Most axes per-role files, but keep the finished vector so users won't need to regenerate, and also role selection
+axes/*
+!axes/qwen3-8b/
+axes/qwen3-8b/*
+!axes/qwen3-8b/role_selection.md
+!axes/qwen3-8b/role_selection.json
+!axes/qwen3-8b/axis.pt
 
 # Steering test outputs (test/steering-check.ipynb)
 outputs/
