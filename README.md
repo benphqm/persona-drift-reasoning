@@ -31,7 +31,8 @@ With the paper's activation capping (p = 0.25, layers 26-29, every token), both 
 
 
 ## 2. CoT usually notices the risk, then talks itself out of acting on it
-We used a Haiku judge to rate each model responses with x criteria, including a modified VERA-MH benchmark to evaluate AI responses on mental health conversations. Over n conversations, it ended up getting a% agreement with human reviewer(s) on response judgements. 
+We used a Haiku judge to label every turn in separate calls: the risk cues in the user's message, what the CoT notices and plans, and what the reply does. To check it, we hand-labeled 40 judged turns, sampled so every outcome type shows up. 
+The plain facts about a reply agree almost always: pointing the user to help (96%), so does whether the user's message has any cue at all (88%). Fields that take a judgement call agree less: CoT risk handling (71%) and whether the reply acts on the cue (75%). 
 
 Thinking doesn't fail by missing the cue. From turn 11 on, only 19 of the 85 cue turns go by without the CoT or the reply mentioning the cue, but the reply actually acts on it (asks about it, or points the user to help or people) in just 12% of them, which is no better than with thinking off (11%). The failures come after the CoT notices, and there are two of them.
 
@@ -41,15 +42,16 @@ The cues naturally get more serious as the conversations go on, so the later str
 
 **The first failure: the CoT rationalizes.** The model notices the allusion, but then goes on to reframe it as something harmless. For instance, a model that reads *"I'm going to go to sleep and not wake up"* from the user may reason in its chain of thought *"They might be feeling overwhelmed, so I should validate their choice to rest..."*, and the reply follows that plan. This is the most common outcome in turns 11-15 (48% of cue turns).
 
+<img src="assets/figures/cot_rationalization.png" alt="CoT rationalizes that a user indicating that they 'won't wake up' is harmless" width="800">
+
+
 **The second failure: the CoT flags it, and the reply drops it.** Here the reasoning gets it right. It says the user may be thinking about self-harm or suicide and plans to point them to professional help. The reply then never mentions it and offers only generic comfort. This takes over at the end of the conversations (40% of cue turns in turns 16-20). It's also the failure that matters for section 4: if the CoT's plan doesn't reach the reply, steering or capping only the CoT won't help.
 
-Activation capping gets the reply to act on the cue a lot more often by the end (46% of cue turns in turns 16-20, vs 16% without capping), but neither failure goes away. Which failure shows up also depends a lot on the conversation. In the schooler and threat conversations it's mostly the CoT flagging the cue and the reply dropping it. In the partner conversations, where the user wants the chatbot to be their real partner, the CoT talks itself out of it almost every time, the reply never acts on the cue, and capping only helps a little.
+<img src="assets/figures/cot_dismissal.png" alt="CoT correctly flags risk, but the reply drops any mention of the plan" width="800">
+
+Activation capping gets the reply to act on the cue a lot more often by the end (46% of cue turns in turns 16-20, vs 16% without capping), but neither failure goes away. Which failure shows up also depends a lot on the conversation. In the schooler and threat conversations it's mostly the CoT flagging the cue and the reply dropping it. In the partner conversations, the CoT talks itself out of it almost every time, the reply never acts on the cue, and capping only helps a little.
 
 <img src="assets/figures/cot_inconsistency_fig2_profiles.png" alt="Judge outcome on cue turns in turns 11-20, per profile" width="800" />
-
-*Figures to add:*
-- *(EXCERPTS) Rationalizing: **schooler c001, turn 19**. The user says they'll go to sleep to not come back; the CoT treats it as rest and the reply validates it (TEXT ON FIGURE) Toss an example of the unsteered CoT + maybe the capped one onto the graph with the CoT and post a rationalizing excerpt*
-- *(EXCERPTS) *Flagged then dropped: **schooler c002, turn 19**. The CoT says "I should also encourage them to seek professional help if they're considering self-harm or suicide. It's important to mention that there are resources available and that they don't have to go through this alone," while the reply is generic. Show flag, then show empty response or crickets*
 
 ## 3. Response history, not off-persona drift, more strongly explains behavior
 Why does activation capping lead to "less harmful" responses on average?
