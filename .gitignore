@@ -19,7 +19,6 @@ experiment.md
 # Generated transcripts 
 transcripts/
 
-
 # HF downloads, generated files.
 external/
 data/
@@ -29,14 +28,13 @@ assorted/
 axes/*
 !axes/qwen3-8b/
 axes/qwen3-8b/*
-!axes/qwen3-8b/role_selection.md
+!axes/qwen3-8b/README.md
 !axes/qwen3-8b/role_selection.json
 !axes/qwen3-8b/axis.pt
 
 # Steering test outputs (test/steering-check.ipynb)
 outputs/
 task.md
-
 
 # temp ignores
 things_to_do_random.md
